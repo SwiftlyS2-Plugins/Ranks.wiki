@@ -41,11 +41,21 @@ Three rules:
    The rule is "one file", not "one class" — put the module class in it too.
 2. **Every member of that file touching a contract type is
    `[MethodImpl(MethodImplOptions.NoInlining)]`.** Inlining would drag the type name into the
-   caller.
+   caller, which is the one frame that has to stay clean.
 3. **Fields holding contract instances are typed `object?`**, not `IRanksApi`. A field of the
    interface type makes *every* method of the class a JIT hazard, not only the marked ones.
 
 Everywhere else in your plugin reads a plain `bool IsAvailable`.
+
+> [!CAUTION]
+> **The `try`/`catch` must sit in the *caller*, not in the bridge.** The resolution failure happens
+> while the CLR JITs the bridge method, which is *before* its body — and therefore before its own
+> `catch` — ever runs. A `try` inside the bridge catches runtime faults only; it can never catch
+> this one. Put it at the call site, where the exception actually surfaces.
+
+Together those two make the failure containable: `NoInlining` keeps the hazard inside a method the
+caller can guard, and the caller's `catch` is what turns "takes the host down" into "this module is
+idle".
 
 > [!NOTE]
 > **Audit by grepping the *field name* (`_api`, `_module`), not the type name.** The type name only
@@ -61,19 +71,31 @@ Not in `Load` — the shared interface does not exist yet there.
 public override void UseSharedInterface(IInterfaceManager im) => Acquire(im);
 public override void OnSharedInterfaceInjected(IInterfaceManager im) => Acquire(im);
 
+// The catch belongs here, not in the bridge: a missing Ranks.Contract.dll fails when the CLR
+// JITs TryAcquire, which surfaces in this frame before the bridge's own catch can run.
 private void Acquire(IInterfaceManager im)
 {
-    if (_bridge.TryAcquire(im)) return;
-
-    _logger.LogWarning(
-        "MyModule: the Ranks plugin is not present, so this module is idle.");
+    try
+    {
+        _bridge.TryAcquire(im);
+    }
+    catch (Exception ex)
+    {
+        _logger.LogDebug(ex, "MyModule: the Ranks contract could not be loaded.");
+    }
 }
 ```
 
 Both overrides, because the handshake re-runs on every plugin load and unload. A module installed
 without core must say so and do nothing — never fail the host.
 
-Inside the bridge:
+> [!NOTE]
+> **Report absence from `OnAllPluginsLoaded`, not from here.** This runs on every handshake rebuild
+> and would repeat itself; `OnAllPluginsLoaded` runs once per load cycle and is the point where
+> `IsAvailable` is authoritative. That is also why the catch above logs at Debug — it is a
+> diagnostic, and the operator-facing line belongs in one place.
+
+Inside the bridge, **use `TryGetSharedInterface`**:
 
 ```csharp
 [MethodImpl(MethodImplOptions.NoInlining)]
@@ -81,20 +103,19 @@ public bool TryAcquire(IInterfaceManager im)
 {
     try
     {
-        if (!im.HasSharedInterface(IRanksApi.InterfaceKey))
+        // Fail-closed on the miss: leaving a stale reference behind would point at a disposed
+        // provider after the next handshake rebuild.
+        if (!im.TryGetSharedInterface<IRanksApi>(IRanksApi.InterfaceKey, out var api) || api is null)
         {
-            // Fail closed. A stale reference would point at a disposed provider
-            // after the next handshake rebuild.
             _api = null;
             IsAvailable = false;
             return false;
         }
 
-        var api = im.GetSharedInterface<IRanksApi>(IRanksApi.InterfaceKey);
         _api = api;
-        IsAvailable = api is not null;
-        if (api is not null) Attach(api);
-        return IsAvailable;
+        IsAvailable = true;
+        Attach(api);
+        return true;
     }
     catch (Exception ex)
     {
@@ -105,6 +126,15 @@ public bool TryAcquire(IInterfaceManager im)
     }
 }
 ```
+
+> [!NOTE]
+> **Prefer `TryGetSharedInterface` over `HasSharedInterface` then `GetSharedInterface`.** One call
+> instead of two, no window between the check and the fetch, and the `out` parameter is null on a
+> miss — so there is a single place to fail closed.
+
+This bridge-level `catch` still earns its place, but for a different failure: a fault *inside*
+`Attach`, such as a throwing `Register()` or a failed migration hand-off, where the bridge can
+reset its own state properly. The caller's catch handles the one it cannot see.
 
 ---
 
@@ -326,8 +356,10 @@ contract.
 
 - [ ] `Ranks.Contract` referenced with `Private="false"`
 - [ ] Exactly one file names contract types; fields are `object?`; every entry point is `NoInlining`
+- [ ] The `try`/`catch` is at the **call site**, not inside the bridge
+- [ ] Acquired with `TryGetSharedInterface`, failing closed on the miss
 - [ ] Acquire from **both** `UseSharedInterface` and `OnSharedInterfaceInjected`
-- [ ] Missing core logs a warning and idles — never fails the host
+- [ ] Missing core logs a warning from `OnAllPluginsLoaded` and idles — never fails the host
 - [ ] `Register()` from the handshake, `Unregister()` from `Unload`
 - [ ] Migrations registered from `OnCoreReady`, table names through `Table(...)`
 - [ ] FluentMigrator referenced compile-only

@@ -52,8 +52,9 @@ See [Database](Database).
 
 ## Live configuration reload
 
-Every config file is watched. Save it and the change applies — no restart, no map change. The one
-exception is command **names**, which need the old registration dropped and so stay restart-only.
+Every config file is watched. Save it and the change applies — no restart, no map change. Two
+things are restart-only: command **names**, which need the old registration dropped, and the table
+prefix and suffix, which point the server at a different table set and migrate nothing.
 
 ## Player preferences
 

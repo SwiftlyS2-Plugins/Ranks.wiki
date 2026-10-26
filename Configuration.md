@@ -6,6 +6,12 @@ own files — see [Points and Events](Points-And-Events), [Rank Ladder](Rank-Lad
 
 Every file is watched. **Save it and the change applies**, with no restart and no map change.
 
+> [!NOTE]
+> **Two settings are restart-only**: `Database.TablePrefix` and `Database.TableSuffix`. They point
+> the server at a different table set and migrate nothing, so saving them appears to do nothing
+> until the server restarts. Command **names** are restart-only for the same kind of reason — see
+> [Commands](Commands).
+
 ---
 
 ## Default file
@@ -78,8 +84,8 @@ Every file is watched. **Save it and the change applies**, with no restart and n
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `Database.Connection` | string | `"default"` | Entry in SwiftlyS2's `configs/database.jsonc` |
-| `Database.TablePrefix` | string | `""` | Prepended to every table name |
-| `Database.TableSuffix` | string | `""` | Appended to every table name |
+| `Database.TablePrefix` | string | `""` | Prepended to every table name. **Restart-only** |
+| `Database.TableSuffix` | string | `""` | Appended to every table name. **Restart-only** |
 | `Database.SaveIntervalSeconds` | int | `300` | How often resident records are written |
 | `Database.PurgeDays` | int | `0` | Delete players unseen for this many days; `0` disables |
 | `Database.MaintenanceIntervalHours` | int | `0` | How often maintenance runs; `0` disables |

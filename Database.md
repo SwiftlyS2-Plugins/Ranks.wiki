@@ -67,6 +67,11 @@ One database, several servers, and a choice:
 | **Separate ladders** — each server has its own | A distinct prefix or suffix per server |
 | **Seasons** | Bump the suffix (`_s1` → `_s2`); the old tables stay for history |
 
+> [!WARNING]
+> **Both are restart-only, unlike every other setting.** Changing one points the server at a
+> different table set and migrates nothing, so the change cannot be applied safely mid-session.
+> Saving `config.jsonc` appears to do nothing until the server restarts.
+
 > [!NOTE]
 > **A module cannot opt out.** Core resolves every table name through the same prefix/suffix, which
 > is exactly what stops a module writing an unprefixed table onto a prefixed server. Modules ask
