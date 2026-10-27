@@ -100,7 +100,7 @@ Through [`IRanksApi`](API-Reference):
 | Run its own migration runner | Your tables would miss the operator's prefix and suffix |
 | Name a contract type outside one bridge file | On a server without core this fails the **whole host**, not just your module |
 
-That last one is the big one — see [API Integration](API-Integration#2-the-jit-isolation-rule).
+That last one is the big one — see [API Integration](API-Integration#2-surviving-without-ranks).
 
 ---
 

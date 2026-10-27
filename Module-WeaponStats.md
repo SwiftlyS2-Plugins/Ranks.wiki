@@ -148,9 +148,9 @@ session delta, so a figure never lags a flush interval behind what just happened
 
 ## For plugin developers
 
-Publishes `Ranks.WeaponStats.Api.v1`. Reference `Ranks_WeaponStats.Contract.dll` from this module's
-`resources/exports/` — **do not copy it next to your plugin**, or the host loads a second one and
-binding silently stops matching.
+Publishes `Ranks.WeaponStats.Api.v1`. `Ranks_WeaponStats.Contract.dll` ships in this module's
+release zip under `resources/exports/` — reference it with `Private="false"` and **do not copy it
+next to your plugin**, or the host loads a second one and binding silently stops matching.
 
 ```csharp
 public interface IWeaponStatsApi

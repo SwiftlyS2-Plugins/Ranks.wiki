@@ -1,6 +1,6 @@
 # API Integration
 
-How to build a module that attaches to Ranks.
+How to build a plugin that attaches to Ranks.
 
 The four official modules are the reference implementations — each is small enough to read in one
 sitting, and `Ranks_Prestige` is the smallest.
@@ -9,57 +9,37 @@ sitting, and `Ranks_Prestige` is the smallest.
 
 ## 1. Reference the contract
 
-Reference `Ranks.Contract.dll` from core's `resources/exports/`, with `Private="false"`:
+`Ranks.Contract.dll` ships inside the Ranks release zip, under `resources/exports/`. Reference it
+**without copying it next to your plugin**:
 
 ```xml
 <Reference Include="Ranks.Contract">
-  <HintPath>..\..\Ranks\resources\exports\Ranks.Contract.dll</HintPath>
+  <HintPath>path\to\Ranks.Contract.dll</HintPath>
   <Private>false</Private>
 </Reference>
 ```
 
 > [!WARNING]
-> **`Private="false"` is not optional.** Copying the contract next to your plugin means the host
-> loads a second copy, and binding silently stops matching — the types are no longer the same types.
-> The same applies to a module's own published contract.
+> **`Private="false"` is not optional.** Two copies of the contract are two type identities for one
+> interface, so the cross-plugin cast stops matching — with no build error anywhere.
 
 ---
 
-## 2. The JIT isolation rule
+## 2. Surviving without Ranks
+
+Your plugin has to load on a server where Ranks is **not** installed. Three rules make that work:
+
+1. Only **one file** in your plugin may name a `Ranks.Contract` type.
+2. Every member of that file touching a contract type is
+   `[MethodImpl(MethodImplOptions.NoInlining)]`.
+3. Fields holding contract instances are typed `object?`. Everywhere else reads a plain
+   `bool IsAvailable`.
 
 > [!CAUTION]
-> **This is the one mistake that takes the whole server down rather than just your module.**
->
-> The CLR resolves every type a method *names* when it JITs that method. On a box without Ranks, a
-> field typed `IRanksApi` is enough to throw `FileNotFoundException` — **at the caller's frame**,
-> where your own `try`/`catch` cannot see it — and SwiftlyS2 then reports "Hosting failed to start"
-> for **every plugin installed**.
-
-Three rules:
-
-1. **Exactly one file in your plugin may name a `Ranks.Contract` type.** Call it `RanksBridge.cs`.
-   The rule is "one file", not "one class" — put the module class in it too.
-2. **Every member of that file touching a contract type is
-   `[MethodImpl(MethodImplOptions.NoInlining)]`.** Inlining would drag the type name into the
-   caller, which is the one frame that has to stay clean.
-3. **Fields holding contract instances are typed `object?`**, not `IRanksApi`. A field of the
-   interface type makes *every* method of the class a JIT hazard, not only the marked ones.
-
-Everywhere else in your plugin reads a plain `bool IsAvailable`.
-
-> [!CAUTION]
-> **The `try`/`catch` must sit in the *caller*, not in the bridge.** The resolution failure happens
-> while the CLR JITs the bridge method, which is *before* its body — and therefore before its own
-> `catch` — ever runs. A `try` inside the bridge catches runtime faults only; it can never catch
-> this one. Put it at the call site, where the exception actually surfaces.
-
-Together those two make the failure containable: `NoInlining` keeps the hazard inside a method the
-caller can guard, and the caller's `catch` is what turns "takes the host down" into "this module is
-idle".
-
-> [!NOTE]
-> **Audit by grepping the *field name* (`_api`, `_module`), not the type name.** The type name only
-> appears in the one legal place; the field is what leaks.
+> **Breaking any of the three takes the whole server down, not just your module.** A missing
+> contract assembly fails while the CLR *prepares* the method that names it, so the throw lands in
+> the **caller's** frame — a `try`/`catch` inside that method can never see it. Put the `try`/`catch`
+> at the call site, as section 3 does.
 
 ---
 
@@ -132,9 +112,9 @@ public bool TryAcquire(IInterfaceManager im)
 > instead of two, no window between the check and the fetch, and the `out` parameter is null on a
 > miss — so there is a single place to fail closed.
 
-This bridge-level `catch` still earns its place, but for a different failure: a fault *inside*
-`Attach`, such as a throwing `Register()` or a failed migration hand-off, where the bridge can
-reset its own state properly. The caller's catch handles the one it cannot see.
+The bridge's own `catch` covers a different failure: a fault *inside* `Attach`, such as a throwing
+`Register()`, where it can reset its state properly. The caller's catch handles the one it cannot
+see.
 
 ---
 
@@ -208,14 +188,6 @@ var table = Table("my_stats");   // -> "de_my_stats_s1" on a prefixed server
 > **Never build a table name yourself and never run your own migration runner.** Your tables would
 > miss the operator's prefix and suffix, so a module writing `my_stats` on a server where everything
 > else is `de_my_stats_s1` silently creates a second, orphan table.
-
-Reference FluentMigrator **compile-only**, exactly as core and the official modules do — core
-supplies the runtime:
-
-```xml
-<PackageReference Include="FluentMigrator" Version="8.*"
-                  ExcludeAssets="runtime" PrivateAssets="all" />
-```
 
 ---
 
@@ -302,7 +274,7 @@ it.
 
 ## 8. Configuration
 
-Follow core's pattern exactly — no `ServiceCollection`, no `IOptionsMonitor`:
+Bind off the configuration root SwiftlyS2 already owns and watches, so a save reloads live:
 
 ```csharp
 Core.Configuration
@@ -340,9 +312,9 @@ reload cannot do.
 ## 9. Publish a contract of your own
 
 If other plugins should read your data, publish your own shared interface — `Ranks.MyModule.Api.v1`
-— and ship a `MyModule.Contract.dll` in your `resources/exports/`.
+— and ship a `MyModule.Contract.dll` alongside your plugin.
 
-Consumers reference it with `Private="false"` and follow the same JIT isolation rule against *your*
+Consumers reference it with `Private="false"` and follow the same isolation rules against *your*
 contract.
 
 > [!CAUTION]
@@ -362,7 +334,6 @@ contract.
 - [ ] Missing core logs a warning from `OnAllPluginsLoaded` and idles — never fails the host
 - [ ] `Register()` from the handshake, `Unregister()` from `Unload`
 - [ ] Migrations registered from `OnCoreReady`, table names through `Table(...)`
-- [ ] FluentMigrator referenced compile-only
 - [ ] Points written through `AddPoints` — not from `PointsChanging`, not from your own event hooks
 - [ ] Scoreboard changed through the overlay — never by writing `Clan` or the rank fields
 - [ ] Overlays cleared in `Unload`

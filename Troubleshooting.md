@@ -11,7 +11,7 @@ Symptoms, causes and fixes. Module-specific problems are on each module's own pa
 | Plugin does not load | Wrong SwiftlyS2 version | Ranks targets .NET 10 and the current SwiftlyS2; check the server log for a load error |
 | Startup aborts on the connection | `Database.Connection` names an entry that does not exist in `configs/database.jsonc` | Fix the name. **Core refuses to start on purpose** — SwiftlyS2 would silently fall back to the default connection, writing every rank to the wrong database |
 | No tables created | Core never reached the database | Check the connection name and credentials; core creates its tables on first load |
-| A self-check threw at load | A build or configuration fault the plugin will not run with | The message names the check; this is intentional — see [Building](Building#self-checks) |
+| A self-check threw at load | A build or configuration fault the plugin refuses to run with | The message names the check and the cause; it fails loudly on purpose rather than running wrong |
 | Config file not picked up | Edited the wrong copy | Config lives in `addons/swiftlys2/plugins/Ranks/`, not next to the DLL |
 
 ---
@@ -91,7 +91,7 @@ Symptoms, causes and fixes. Module-specific problems are on each module's own pa
 |---------|----------------|----------|
 | "this module is idle" | Ranks core is not installed or failed to load | Install core; fix core's own startup error first |
 | A module loaded before core and never attached | Should not happen | The handshake re-runs on every load and unload. If it persists, check for an acquisition exception in the log |
-| **"Hosting failed to start" for every plugin** | A module names a contract type outside its bridge file | The JIT isolation rule. See [API Integration](API-Integration#2-the-jit-isolation-rule) |
+| **"Hosting failed to start" for every plugin** | A module names a contract type outside its bridge file | See [surviving without Ranks](API-Integration#2-surviving-without-ranks) |
 | A module's API binds to nothing | Its contract DLL was copied next to the consumer | Reference it from the module's `resources/exports/` with `Private="false"` |
 | Duplicate awards after a reload | Unguarded `+=` in the module | `Register()` must be idempotent; the handshake re-runs |
 | `MissingMethodException` at call time | Contract versions differ between core and the module | The API is additive-only after 1.0; rebuild both against the same contract |

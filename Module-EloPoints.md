@@ -185,8 +185,9 @@ considering.
 
 ## For plugin developers
 
-Publishes `Ranks.EloPoints.Api.v1`. Reference `Ranks_EloPoints.Contract.dll` from this module's
-`resources/exports/` — **do not copy it next to your plugin**.
+Publishes `Ranks.EloPoints.Api.v1`. `Ranks_EloPoints.Contract.dll` ships in this module's release
+zip under `resources/exports/` — reference it with `Private="false"` and **do not copy it next to
+your plugin**.
 
 ```csharp
 public interface IEloPointsApi

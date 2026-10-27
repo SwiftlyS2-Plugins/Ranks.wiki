@@ -206,8 +206,9 @@ A kill matching no combo is unaffected, or an ordinary kill would pay nothing.
 
 ## For plugin developers
 
-Publishes `Ranks.CustomCombos.Api.v1`. Reference `Ranks_CustomCombos.Contract.dll` from this
-module's `resources/exports/`.
+Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's
+release zip under `resources/exports/` — reference it with `Private="false"` and do not copy it
+next to your plugin.
 
 ```csharp
 public interface ICustomCombosApi
