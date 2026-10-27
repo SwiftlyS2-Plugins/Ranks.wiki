@@ -6,7 +6,9 @@ Tables: `ranks_weapon_stats`, `ranks_hit_stats`, on core's connection.
 
 | Per weapon | Per hitgroup |
 |------------|--------------|
-| shots, hits, damage, kills, deaths, headshots | hits, damage |
+| shots, hits, misses, damage, kills, deaths, headshots | hits, damage |
+
+`misses` counts trigger pulls that damaged nobody. It is not `shots - hits`: one shotgun blast is a single shot that can land nine hits, so that subtraction goes negative. Weapons that deal no damage — smokes, flashes, decoys — report every shot as a miss.
 
 ---
 
@@ -64,7 +66,7 @@ On FFA or deathmatch set `CountFriendlyFire` to `true` — everyone is typically
 
 Self damage is never counted. Deaths are never filtered by this switch.
 
-The two bot switches are independent. `CountAgainstBots = false` makes accuracy read low: shots come from the weapon-fire event, which has no victim and cannot be filtered, so shots at bots count while the resulting hits do not. Turn both on alongside core's `PointsForBots` if you run bots and care about accuracy.
+The two bot switches are independent. `CountAgainstBots = false` makes accuracy read low: shots come from the weapon-fire event, which has no victim and cannot be filtered, so shots at bots count while the resulting hits do not. `misses` is unaffected — a shot that hit a bot is not counted as a miss either way. Turn both on alongside core's `PointsForBots` if you run bots and care about accuracy.
 
 Counters are additive, so two servers sharing one database accumulate rather than overwrite. Reads merge stored rows with the caller's unflushed session delta.
 
@@ -97,7 +99,7 @@ public interface IWeaponStatsApi
 }
 ```
 
-`Weapon` is the entity designer name (`weapon_ak47`); `GetWeaponAsync` normalises either spelling. `HitGroup` is the raw engine value — `0` through `11` with a hole at `9`. Both async methods include the unflushed session delta.
+`Weapon` is the entity designer name (`weapon_ak47`); `GetWeaponAsync` normalises either spelling. `Misses` counts trigger pulls that damaged nobody, not `Shots - Hits`. `HitGroup` is the raw engine value — `0` through `11` with a hole at `9`. Both async methods include the unflushed session delta.
 
 ---
 
