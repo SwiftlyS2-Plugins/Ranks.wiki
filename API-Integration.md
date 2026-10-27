@@ -179,7 +179,7 @@ Core asks before awarding, so `SuppressCoreAwards` is expressible. Return `null`
 
 ### Absolute
 
-The operator sets `Rank.UseCoreRankingLogic: false` and core stops awarding while keeping persistence, the ladder, the scoreboard and the commands. Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `PointsForBots` and honour them yourself. At most one absolute module may run; core does not police it.
+The operator sets `Rank.UseCoreRankingLogic: false` and core stops awarding while keeping persistence, the rank ladder, the scoreboard and the commands. Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `PointsForBots` and honour them yourself. At most one absolute module may run; core does not police it.
 
 ---
 

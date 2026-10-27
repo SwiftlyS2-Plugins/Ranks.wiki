@@ -39,7 +39,7 @@ These are CS2's Premier bands.
 | `Points` | Threshold. A player at or above it holds this tier |
 | `SkillGroup` | Engine icon index. Read by `Competitive`, `Wingman` and `DangerZone` only |
 
-`Custom` mode uses ladder **position** instead of `SkillGroup`; `Premier` and `Off` ignore it. See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
+`Custom` mode uses rank ladder **position** instead of `SkillGroup`; `Premier` and `Off` ignore it. See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
 
 ---
 
@@ -52,7 +52,7 @@ These are CS2's Premier bands.
 | `DangerZone` | up to 15 |
 | `Custom` | however many icons your addon has |
 
-An 18-entry Competitive ladder ships at `resources/examples/ranks-competitive.jsonc`. `Ranks_EloPoints` ships a 10-band one at `resources/examples/ranks-elo.jsonc`.
+An 18-entry Competitive rank ladder ships at `resources/examples/ranks-competitive.jsonc`. `Ranks_EloPoints` ships a 10-band one at `resources/examples/ranks-elo.jsonc`.
 
 ---
 
@@ -60,4 +60,4 @@ An 18-entry Competitive ladder ships at `resources/examples/ranks-competitive.js
 
 At the shipped point values an average regular earns roughly 190 points/hour, so the default Gold tier at 30 000 is about 158 hours of play. Measure your own server rather than assuming: let it run a week, then look at the spread of `ranks_players.points`.
 
-Points never decay, so a fixed ladder saturates as a server ages. Options: re-tune the thresholds, add tiers at the top, or add [Ranks_Prestige](Module-Prestige).
+Points never decay, so a fixed rank ladder saturates as a server ages. Options: re-tune the thresholds, add tiers at the top, or add [Ranks_Prestige](Module-Prestige).

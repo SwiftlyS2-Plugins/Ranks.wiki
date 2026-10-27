@@ -36,9 +36,9 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 
 | Problem | Cause | Solution |
 |---------|-------|----------|
-| Everyone is in the bottom tier | Thresholds far above your scoring pace, or a ladder for another scoring model | Re-tune, or use the matching example ladder |
+| Everyone is in the bottom tier | Thresholds far above your scoring pace, or a rank ladder for another scoring model | Re-tune, or use the matching example rank ladder |
 | A player has no rank at all | The first tier does not start at `0` | Make the lowest `Points` zero |
-| Everyone is in the top tier | The ladder has saturated | Re-tune, add tiers, or add [Ranks_Prestige](Module-Prestige) |
+| Everyone is in the top tier | The rank ladder has saturated | Re-tune, add tiers, or add [Ranks_Prestige](Module-Prestige) |
 | A threshold change demoted people | Tiers are derived from points, never stored | Expected |
 | Tiers look too coarse | Seven bands with an icon mode | Icon modes need one tier per icon |
 
@@ -53,7 +53,7 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 | Icons are all the same | Every tier shares a `SkillGroup` | Spread them across the range |
 | Icons wrong in Competitive/Wingman/DangerZone | `SkillGroup` out of range, or an offset | Competitive and Wingman clamp to 18, Danger Zone to 15 |
 | Custom mode shows nothing | The addon is not downloaded by clients, or the base number is wrong | See [Custom mode](Scoreboard-And-Rank-Icons#custom-mode) |
-| Custom mode: top tiers share one icon | `CustomRankMax` is below your tier count | It is a ladder position; raise it |
+| Custom mode: top tiers share one icon | `CustomRankMax` is below your tier count | It is a rank ladder position; raise it |
 | No clan tag | `Scoreboard.Clantags` is `false` | Enable it |
 | The tag flickers | Another plugin is writing `Clan` | That plugin must use the display overlay |
 | Scoreboard differs from `!rank` | A display module such as prestige is active | Working as designed |
@@ -65,8 +65,8 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 | Problem | Cause | Solution |
 |---------|-------|----------|
 | Progress lost after a crash | Unclean shutdown between saves | Lower `Database.SaveIntervalSeconds` |
-| Each server has its own ladder | Different `TablePrefix` / `TableSuffix` | Make them identical |
-| All servers share one ladder | Same prefix and suffix | Give each server its own |
+| Each server has its own rank ladder | Different `TablePrefix` / `TableSuffix` | Make them identical |
+| All servers share one rank ladder | Same prefix and suffix | Give each server its own |
 | Players disappeared | `Database.PurgeDays` is set | Purging is permanent |
 | A module wrote an unprefixed table | It built the name itself | It must use `Table(...)` |
 

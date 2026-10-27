@@ -13,7 +13,7 @@ Built for competitive 5v5. On FFA, deathmatch, arenas or surf it produces meanin
 1. Set `Rank.UseCoreRankingLogic` to `false` in **core's** `config.jsonc`.
 2. Drop the module in alongside `Ranks`.
 3. Start the server once.
-4. Copy this module's `resources/examples/ranks-elo.jsonc` over core's `ranks.jsonc`. Core's default ladder is built for accumulating points and puts everyone in the bottom tier.
+4. Copy this module's `resources/examples/ranks-elo.jsonc` over core's `ranks.jsonc`. Core's default rank ladder is built for accumulating points and puts everyone in the bottom tier.
 
 Leaving `UseCoreRankingLogic` on makes core award per kill while this module overwrites the same value with a rating. The module warns once at startup.
 
@@ -112,7 +112,7 @@ public interface IEloPointsApi
 |---------|-------|----------|
 | "this module is idle" at startup | Ranks is not installed | Install Ranks alongside it |
 | Warning about `UseCoreRankingLogic` | Core is still scoring | Set it `false` in core's config |
-| Everyone sits in the bottom tier | Core's point-shaped ladder is still in use | Copy `resources/examples/ranks-elo.jsonc` over core's `ranks.jsonc` |
+| Everyone sits in the bottom tier | Core's point-shaped rank ladder is still in use | Copy `resources/examples/ranks-elo.jsonc` over core's `ranks.jsonc` |
 | Ratings barely move | `ConfidenceRounds` shrinking short sessions | Raise `K` first |
 | No match is ever rated | Fewer humans than `Rank.MinPlayers`, or no match end | Check core's `MinPlayers` and the match config |
 | AFK players losing rating | AFK manager moves them to spectator | Lower or disable `Abandon.Penalty` |

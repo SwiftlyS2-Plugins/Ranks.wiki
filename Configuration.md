@@ -111,7 +111,7 @@ See [Database](Database).
 | `Clantags` | bool | `true` | Write the tier's `Tag` into the clan tag |
 | `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive, Wingman and Danger Zone only |
 | `CustomRankBase` | int | `0` | Icon number the lowest tier maps to. Custom only |
-| `CustomRankMax` | int | `18` | Ladder position past which tiers share one icon. Custom only |
+| `CustomRankMax` | int | `18` | Rank ladder position past which tiers share one icon. Custom only |
 | `CustomRankMargin` | int | `0` | Subtracted from every mapped number. Custom only |
 
 Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).

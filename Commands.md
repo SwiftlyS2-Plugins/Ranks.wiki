@@ -9,7 +9,7 @@ Names, aliases and permissions live in `commands.jsonc`. An empty `Command` remo
 | Command | Aliases | Description |
 |---------|---------|-------------|
 | `!rank` | `!myrank` | Your points, rank and position |
-| `!ranks` | `!ranklist` | The configured ladder |
+| `!ranks` | `!ranklist` | The configured rank ladder |
 | `!top` | `!ranktop` | Leaderboard |
 | `!stats` | `!mystats` | Your kills, deaths, assists and objectives |
 | `!settings` | `!options` | Your preferences |

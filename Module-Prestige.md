@@ -47,7 +47,7 @@ A player on 85 000 points with prestige 2 opening at 80 000 sees `5 000` on the 
 | `Levels[].RankMode` | string | `""` | `Premier`, `Competitive`, `Wingman`, `DangerZone` or `Custom`. Empty keeps core's mode |
 | `DetailedLogging` | bool | `false` | Narrates expected flow |
 
-`MinimumPoints` is both the threshold and the deduction — that is what makes the visible ladder restart. Size the first step near your ladder's top tier.
+`MinimumPoints` is both the threshold and the deduction — that is what makes the visible rank ladder restart. Size the first step near your rank ladder's top tier.
 
 Thresholds must be unique and positive; duplicates are dropped at load. Changing one moves players immediately, in both directions, because the level is derived from current points rather than stored.
 

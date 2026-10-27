@@ -15,9 +15,9 @@ Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core 
 | `Competitive` | The 18 skill-group icons | Tier's `SkillGroup` + offset | 18 |
 | `Wingman` | The Wingman icons | Tier's `SkillGroup` + offset | 18 |
 | `DangerZone` | The Danger Zone icons | Tier's `SkillGroup` + offset | 15 |
-| `Custom` | A replacement icon set | Ladder position via `CustomRank*` | `CustomRankMax` |
+| `Custom` | A replacement icon set | Rank ladder position via `CustomRank*` | `CustomRankMax` |
 
-`Premier` renders the point total itself, so it suits a coarse ladder. The icon modes replace the number with one of a fixed set, so they want a ladder with one tier per icon — 18 for Competitive and Wingman.
+`Premier` renders the point total itself, so it suits a coarse rank ladder. The icon modes replace the number with one of a fixed set, so they want a rank ladder with one tier per icon — 18 for Competitive and Wingman.
 
 An unrecognised rank type renders nothing at all, with no error.
 
@@ -25,7 +25,7 @@ An unrecognised rank type renders nothing at all, with no error.
 
 ## Custom mode
 
-Maps your ladder onto icon numbers you supply. Icons come from a Workshop addon; inside its VPK each one is a `skillgroup<number>.vsvg` under `panorama/images/icons/skillgroups/`, and those numbers are what you configure.
+Maps your rank ladder onto icon numbers you supply. Icons come from a Workshop addon; inside its VPK each one is a `skillgroup<number>.vsvg` under `panorama/images/icons/skillgroups/`, and those numbers are what you configure.
 
 ![skillgroup icons inside a workshop addon VPK, numbered 26283401 upward](custom-rank-icons.png)
 
@@ -34,10 +34,10 @@ Clients only render these icons if they have the addon, so your server must make
 | Setting | Default | Description |
 |---------|---------|-------------|
 | `CustomRankBase` | `0` | Icon number the lowest tier maps to; every tier above counts up by one |
-| `CustomRankMax` | `18` | **Ladder position** past which every higher tier shares one icon |
+| `CustomRankMax` | `18` | **Rank ladder position** past which every higher tier shares one icon |
 | `CustomRankMargin` | `0` | Subtracted from every mapped number |
 
-`CustomRankMax` is a ladder position, not an icon number. Keep it at or above your tier count.
+`CustomRankMax` is a rank ladder position, not an icon number. Keep it at or above your tier count.
 
 ```
 position = the tier's 1-based position in ranks.jsonc
@@ -70,7 +70,7 @@ The addon above ships `skillgroup26283401` through `skillgroup26283500`, so the 
 | 18th | `skillgroup26283418` |
 | 100th | `skillgroup26283500` |
 
-`SkillGroup` is ignored in Custom mode. `CustomRankBase` moves where the set starts; `CustomRankMargin` skips ladder positions before the first icon is used, so `2` makes tiers 1 and 2 share the lowest icon.
+`SkillGroup` is ignored in Custom mode. `CustomRankBase` moves where the set starts; `CustomRankMargin` skips rank ladder positions before the first icon is used, so `2` makes tiers 1 and 2 share the lowest icon.
 
 ---
 

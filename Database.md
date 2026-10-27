@@ -42,8 +42,8 @@ Applied to every table name, core's and every module's — `ranks_players` becom
 
 | Goal | Setup |
 |------|-------|
-| Shared ladder across servers | Same prefix and suffix everywhere, or none |
-| Separate ladder per server | A distinct prefix or suffix per server |
+| Shared rank ladder across servers | Same prefix and suffix everywhere, or none |
+| Separate rank ladder per server | A distinct prefix or suffix per server |
 | Seasons | Bump the suffix; the old tables stay |
 
 Modules resolve their table names through core, so a module cannot opt out.

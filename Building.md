@@ -58,7 +58,7 @@ Unzip into `addons/swiftlys2/plugins/`.
 Ranks.Contract/          The shared interface modules bind against
 Ranks/                   Core
   resources/
-    examples/            Alternative ladders
+    examples/            Alternative rank ladders
     translations/        en.jsonc
     exports/             Ranks.Contract.dll, for modules to reference
   src/

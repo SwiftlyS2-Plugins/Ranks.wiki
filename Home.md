@@ -21,7 +21,7 @@
 | **[Commands](Commands)** | Player and admin commands |
 | **[Configuration](Configuration)** | Every setting in `config.jsonc` |
 
-## 🎯 Tuning The Ladder
+## 🎯 Tuning Rank Progression
 
 | Topic | Description |
 |-------|-------------|
