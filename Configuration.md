@@ -1,23 +1,19 @@
 # Configuration
 
-`config.jsonc` holds everything except point values, the ladder and command names. Those have their
-own files — see [Points and Events](Points-And-Events), [Rank Ladder](Rank-Ladder) and
-[Commands](Commands).
+Core generates four files in `addons/swiftlys2/plugins/Ranks/` on first load:
 
-Every file is watched. **Save it and the change applies**, with no restart and no map change.
+| File | Holds |
+|------|-------|
+| `config.jsonc` | Everything below |
+| `points.jsonc` | Point values per event — see [Points and Events](Points-And-Events) |
+| `ranks.jsonc` | The rank ladder — see [Rank Ladder](Rank-Ladder) |
+| `commands.jsonc` | Command names, aliases and permissions — see [Commands](Commands) |
 
-> [!NOTE]
-> **Two settings are restart-only**: `Database.TablePrefix` and `Database.TableSuffix`. They point
-> the server at a different table set and migrate nothing, so saving them appears to do nothing
-> until the server restarts. Command **names** are restart-only for the same kind of reason — see
-> [Commands](Commands).
+Every file is watched. Save it and the change applies. `Database.TablePrefix`, `Database.TableSuffix` and command **names** are restart-only.
 
 ---
 
 ## Default file
-
-<details open>
-<summary>Default <code>config.jsonc</code></summary>
 
 ```jsonc
 {
@@ -75,62 +71,34 @@ Every file is watched. **Save it and the change applies**, with no restart and n
 }
 ```
 
-</details>
-
 ---
 
 ## Database
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `Database.Connection` | string | `"default"` | Entry in SwiftlyS2's `configs/database.jsonc` |
-| `Database.TablePrefix` | string | `""` | Prepended to every table name. **Restart-only** |
-| `Database.TableSuffix` | string | `""` | Appended to every table name. **Restart-only** |
-| `Database.SaveIntervalSeconds` | int | `300` | How often resident records are written |
-| `Database.PurgeDays` | int | `0` | Delete players unseen for this many days; `0` disables |
-| `Database.MaintenanceIntervalHours` | int | `0` | How often maintenance runs; `0` disables |
+| `Connection` | string | `"default"` | Entry in SwiftlyS2's `configs/database.jsonc`. An unknown name fails startup |
+| `TablePrefix` | string | `""` | Prepended to every table name. Restart-only |
+| `TableSuffix` | string | `""` | Appended to every table name. Restart-only |
+| `SaveIntervalSeconds` | int | `300` | Flush interval. Disconnect, map change and round end always flush |
+| `PurgeDays` | int | `0` | Delete players unseen for this many days. `0` disables |
+| `MaintenanceIntervalHours` | int | `0` | Maintenance pass interval. `0` disables |
 
-Full detail, including how prefixes let several servers share one database:
-**[Database](Database)**.
+See [Database](Database).
 
 ---
 
 ## Rank
 
-The gates that decide **when** play is worth paying for.
-
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `Rank.UseCoreRankingLogic` | bool | `true` | `false` turns core into a host: it awards nothing, but keeps stats, ladder, scoreboard and commands |
-| `Rank.MinPlayers` | int | `4` | Minimum humans on the server before anything is awarded |
-| `Rank.MinPoints` | int | `0` | Floor a player cannot fall below |
-| `Rank.StartPoints` | int | `0` | Points a new player begins with |
-| `Rank.WarmupPoints` | bool | `false` | Count warmup at all — `false` discards warmup deaths entirely |
-| `Rank.PointsForBots` | bool | `false` | Count kills, deaths and assists involving bots |
-| `Rank.FfaMode` | bool | `false` | Suppress team-damage penalties on free-for-all servers |
-
-> [!WARNING]
-> **`MinPlayers` is the single most common "the plugin is broken" report.** At the default of `4`,
-> a server with three humans awards nothing at all. That is intended — it stops two friends farming
-> an empty server — but it looks identical to a failed install.
-
-### `UseCoreRankingLogic`
-
-Set this to `false` **only** when an absolute module such as
-[Ranks_EloPoints](Module-EloPoints) is installed. Core then stops scoring and the module becomes
-the only thing writing points, while core keeps persistence, the ladder, the scoreboard and the
-commands.
-
-Leaving it `true` alongside an absolute module means both write the same column, and the number
-means neither thing.
-
-### The gates are not all alike
-
-`MinPlayers` and `FfaMode` suppress the **award** and still record the kill — it happened between
-real players. `WarmupPoints` and `PointsForBots` **discard the death event outright**: no counters,
-no killstreak, no module claim. A warmup round is not the match, and a bot is not a player.
-
-See [Points and Events](Points-And-Events#gates) for exactly what each one stops.
+| `UseCoreRankingLogic` | bool | `true` | `false` stops core scoring; required by an absolute module |
+| `MinPlayers` | int | `4` | Minimum humans before points are awarded. Stats still count |
+| `MinPoints` | int | `0` | Floor a player cannot fall below |
+| `StartPoints` | int | `0` | Points a new player starts with |
+| `WarmupPoints` | bool | `false` | Count warmup. `false` discards the whole death event, stats included |
+| `PointsForBots` | bool | `false` | Count bot kills and deaths. `false` discards the whole death event |
+| `FfaMode` | bool | `false` | Suppresses team-damage penalties |
 
 ---
 
@@ -138,86 +106,45 @@ See [Points and Events](Points-And-Events#gates) for exactly what each one stops
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `Scoreboard.RankMode` | string | `"Premier"` | `Off`, `Premier`, `Competitive`, `Wingman`, `DangerZone` or `Custom` |
-| `Scoreboard.ScoreSync` | bool | `false` | Overwrite the scoreboard's score column with the point total |
-| `Scoreboard.Clantags` | bool | `true` | Write the tier's tag into the clan-tag field |
-| `Scoreboard.SkillGroupOffset` | int | `0` | Shifts the icon; Competitive, Wingman and Danger Zone only |
-| `Scoreboard.CustomRankBase` | int | `0` | Icon number the **lowest** tier maps to; Custom mode only |
-| `Scoreboard.CustomRankMax` | int | `18` | **Ladder position** past which every higher tier shares one icon; Custom mode only |
-| `Scoreboard.CustomRankMargin` | int | `0` | Subtracted from every mapped number; Custom mode only |
+| `RankMode` | string | `"Premier"` | `Off`, `Premier`, `Competitive`, `Wingman`, `DangerZone`, `Custom` |
+| `ScoreSync` | bool | `false` | Mirror points into the scoreboard score column |
+| `Clantags` | bool | `true` | Write the tier's `Tag` into the clan tag |
+| `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive, Wingman and Danger Zone only |
+| `CustomRankBase` | int | `0` | Icon number the lowest tier maps to. Custom only |
+| `CustomRankMax` | int | `18` | Ladder position past which tiers share one icon. Custom only |
+| `CustomRankMargin` | int | `0` | Subtracted from every mapped number. Custom only |
 
-Picking a mode, and the full walkthrough for shipping your own icon set:
-**[Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons)**.
-
-> [!NOTE]
-> **`ScoreSync` overwrites the scoreboard's score column**, which normally shows kills. Players
-> notice. It suits servers where points *are* the score, and confuses everyone else.
+Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
 
 ---
 
 ## Points
 
-How awards are scaled and announced. **What each event is worth** lives in `points.jsonc` —
-see [Points and Events](Points-And-Events).
-
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `Points.DynamicKillPoints` | bool | `true` | Scale a kill by the rank gap between the two players |
-| `Points.DynamicKillMin` | double | `0.5` | Floor of that scaling |
-| `Points.DynamicKillMax` | double | `3.0` | Ceiling of that scaling |
-| `Points.DynamicDeathPoints` | bool | `true` | Scale a death penalty the same way |
-| `Points.DynamicDeathMin` | double | `0.5` | Floor |
-| `Points.DynamicDeathMax` | double | `3.0` | Ceiling |
-| `Points.LongDistanceUnits` | int | `2000` | Distance at which `core.long_distance` pays; 2000 units ≈ 50 m |
-| `Points.SecondsBetweenKills` | int | `0` | Killstreak window; `0` means a streak only ends at round end |
-| `Points.KillstreakResetOnRoundEnd` | bool | `true` | Clear streaks when the round ends |
-| `Points.ShowPlayerNames` | bool | `false` | Name the counterparty in point messages |
-| `Points.KillStreaksEnabled` | bool | `true` | Award the eleven killstreak tiers at all |
-| `Points.RoundEndSummary` | bool | `false` | Batch point lines into one round-end summary |
-| `Points.ShowPointMessages` | bool | `true` | Server-wide default for point messages |
-| `Points.ShowRankChangeMessages` | bool | `true` | Announce promotions and demotions |
-
-### Dynamic scaling
-
-With `DynamicKillPoints` on, killing someone far above you pays more than the configured value, and
-farming someone far below pays less — bounded by `DynamicKillMin` and `DynamicKillMax`. Two evenly
-matched players trade the configured value exactly.
-
-Deaths scale the same way: dying to a much stronger player costs less than being killed by someone
-far below you.
-
-> [!NOTE]
-> **The bounds are multipliers, not point values.** At the defaults a kill is worth between
-> **0.5×** and **3×** its configured value. Setting `DynamicKillMax` to `30` does not cap a kill at
-> 30 points — it caps it at thirty times the configured price.
-
-### Chat noise
-
-Three settings decide how loud the plugin is, and they stack:
-
-1. `ShowPointMessages` — the server-wide default.
-2. `RoundEndSummary` — batches lines into one message per round instead of one per event.
-3. The player's own `!togglepointmsg`, which **overrides** the server default for that player.
-
-On a busy server, `RoundEndSummary: true` is usually the right answer — one line per round rather
-than one per kill.
+| `DynamicKillPoints` | bool | `true` | Scale kills by the rank gap |
+| `DynamicKillMin` | double | `0.5` | Multiplier against the weakest victim |
+| `DynamicKillMax` | double | `3.0` | Multiplier against the strongest victim |
+| `DynamicDeathPoints` | bool | `true` | Scale deaths by the rank gap |
+| `DynamicDeathMin` | double | `0.5` | Multiplier against the strongest attacker |
+| `DynamicDeathMax` | double | `3.0` | Multiplier against the weakest attacker |
+| `LongDistanceUnits` | int | `2000` | Distance that counts as `core.long_distance`. ~50 m |
+| `SecondsBetweenKills` | int | `0` | Killstreak window. `0` = no time limit |
+| `KillstreakResetOnRoundEnd` | bool | `true` | Clear streaks at round end |
+| `ShowPlayerNames` | bool | `false` | Name the counterparty in point messages |
+| `KillStreaksEnabled` | bool | `true` | Award killstreak tiers |
+| `RoundEndSummary` | bool | `false` | One message per round instead of one per action |
+| `ShowPointMessages` | bool | `true` | Server default for point messages. `!togglepointmsg` overrides per player |
+| `ShowRankChangeMessages` | bool | `true` | Announce promotions and demotions |
 
 ---
 
-## VIP
+## Vip
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `Vip.Multiplier` | double | `1.25` | Applied to every core award for flag holders |
-| `Vip.Flags` | array | `["@ranks/vip"]` | Flags that earn the multiplier |
-
-The multiplier applies to **core's own awards only**. A module that wants to honour VIP applies it
-itself — core does not reach into module scoring.
-
-> [!NOTE]
-> **The default flag is namespaced and nobody holds it yet.** `@ranks/vip` is a placeholder so the
-> feature is off until you point it at a flag your permission setup actually grants. It cannot be
-> emptied — an empty list would make every player a VIP.
+| `Multiplier` | double | `1.25` | Applied to core's awards for flag holders |
+| `Flags` | string[] | `["@ranks/vip"]` | Holding any one grants VIP |
 
 ---
 
@@ -225,16 +152,4 @@ itself — core does not reach into module scoring.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `General.DetailedLogging` | bool | `false` | Narrate expected flow; warnings and errors always print |
-
-Turn this on when diagnosing "why did this player not get points". It reports each award and the
-gate that refused it. Leave it off in production — it is per-event, and it is loud.
-
----
-
-## Next steps
-
-- [Points and Events](Points-And-Events) — price each action
-- [Rank Ladder](Rank-Ladder) — set the tiers
-- [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons) — pick how ranks are drawn
-- [Database](Database) — prefixes, purging, maintenance
+| `DetailedLogging` | bool | `false` | Narrates expected flow. Warnings and errors print regardless |

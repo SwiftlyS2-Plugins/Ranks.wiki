@@ -1,16 +1,14 @@
 # API Integration
 
-How to build a plugin that attaches to Ranks.
+How to build a plugin that consumes the Ranks API. The four official modules are the reference implementations.
 
-The four official modules are the reference implementations — each is small enough to read in one
-sitting, and `Ranks_Prestige` is the smallest.
+Shared-interface key: `Ranks.Api.v1`.
 
 ---
 
 ## 1. Reference the contract
 
-`Ranks.Contract.dll` ships inside the Ranks release zip, under `resources/exports/`. Reference it
-**without copying it next to your plugin**:
+`Ranks.Contract.dll` ships in the Ranks release zip under `resources/exports/`.
 
 ```xml
 <Reference Include="Ranks.Contract">
@@ -19,27 +17,18 @@ sitting, and `Ranks_Prestige` is the smallest.
 </Reference>
 ```
 
-> [!WARNING]
-> **`Private="false"` is not optional.** Two copies of the contract are two type identities for one
-> interface, so the cross-plugin cast stops matching — with no build error anywhere.
+`Private="false"` is required. Two copies of the contract are two type identities for one interface, and binding stops matching with no build error.
 
 ---
 
-## 2. Surviving without Ranks
+## 2. Isolate the contract types
 
-Your plugin has to load on a server where Ranks is **not** installed. Three rules make that work:
+Your plugin must load on a server where Ranks is absent. The CLR resolves every type a method names when it prepares that method, so a missing contract assembly throws in the **caller's** frame — a `try`/`catch` inside the method never sees it. An escape from `UseSharedInterface` or `OnSharedInterfaceInjected` is not caught by SwiftlyS2 and brings down the host.
 
-1. Only **one file** in your plugin may name a `Ranks.Contract` type.
-2. Every member of that file touching a contract type is
-   `[MethodImpl(MethodImplOptions.NoInlining)]`.
-3. Fields holding contract instances are typed `object?`. Everywhere else reads a plain
-   `bool IsAvailable`.
-
-> [!CAUTION]
-> **Breaking any of the three takes the whole server down, not just your module.** A missing
-> contract assembly fails while the CLR *prepares* the method that names it, so the throw lands in
-> the **caller's** frame — a `try`/`catch` inside that method can never see it. Put the `try`/`catch`
-> at the call site, as section 3 does.
+1. Only one file may name a `Ranks.Contract` type.
+2. Every member of that file touching a contract type is `[MethodImpl(MethodImplOptions.NoInlining)]`.
+3. Fields holding contract instances are typed `object?`. Everywhere else reads a plain `bool`.
+4. The `try`/`catch` goes at the call site.
 
 ---
 
@@ -51,8 +40,6 @@ Not in `Load` — the shared interface does not exist yet there.
 public override void UseSharedInterface(IInterfaceManager im) => Acquire(im);
 public override void OnSharedInterfaceInjected(IInterfaceManager im) => Acquire(im);
 
-// The catch belongs here, not in the bridge: a missing Ranks.Contract.dll fails when the CLR
-// JITs TryAcquire, which surfaces in this frame before the bridge's own catch can run.
 private void Acquire(IInterfaceManager im)
 {
     try
@@ -66,16 +53,9 @@ private void Acquire(IInterfaceManager im)
 }
 ```
 
-Both overrides, because the handshake re-runs on every plugin load and unload. A module installed
-without core must say so and do nothing — never fail the host.
+Both overrides, because the handshake re-runs on every plugin load and unload.
 
-> [!NOTE]
-> **Report absence from `OnAllPluginsLoaded`, not from here.** This runs on every handshake rebuild
-> and would repeat itself; `OnAllPluginsLoaded` runs once per load cycle and is the point where
-> `IsAvailable` is authoritative. That is also why the catch above logs at Debug — it is a
-> diagnostic, and the operator-facing line belongs in one place.
-
-Inside the bridge, **use `TryGetSharedInterface`**:
+Inside the bridge:
 
 ```csharp
 [MethodImpl(MethodImplOptions.NoInlining)]
@@ -83,8 +63,6 @@ public bool TryAcquire(IInterfaceManager im)
 {
     try
     {
-        // Fail-closed on the miss: leaving a stale reference behind would point at a disposed
-        // provider after the next handshake rebuild.
         if (!im.TryGetSharedInterface<IRanksApi>(IRanksApi.InterfaceKey, out var api) || api is null)
         {
             _api = null;
@@ -107,14 +85,17 @@ public bool TryAcquire(IInterfaceManager im)
 }
 ```
 
-> [!NOTE]
-> **Prefer `TryGetSharedInterface` over `HasSharedInterface` then `GetSharedInterface`.** One call
-> instead of two, no window between the check and the fetch, and the `out` parameter is null on a
-> miss — so there is a single place to fail closed.
+`TryGetSharedInterface` nulls its `out` parameter on a miss, so one branch fails closed. Never early-return without assigning — a stale reference points at a disposed provider after the next rebuild.
 
-The bridge's own `catch` covers a different failure: a fault *inside* `Attach`, such as a throwing
-`Register()`, where it can reset its state properly. The caller's catch handles the one it cannot
-see.
+Report absence from `OnAllPluginsLoaded`, which runs once per load cycle:
+
+```csharp
+public override void OnAllPluginsLoaded()
+{
+    if (!_bridge.IsAvailable)
+        _logger.LogWarning("MyModule: the Ranks plugin is not present, so this module is idle.");
+}
+```
 
 ---
 
@@ -127,8 +108,10 @@ internal sealed class MyModule : RanksModuleBase
 
     public override string ModuleId => "MyModule";   // your [PluginMetadata] Id
 
-    protected override void OnCoreReady()           { /* migrations, warm-up */ }
+    protected override void OnCoreReady()           { }
     protected override void OnPlayerDataLoaded(RanksPlayerSnapshot p) { }
+    protected override void OnPlayerDataSaved(RanksPlayerSnapshot p)  { }
+    protected override void OnPointsChanging(RanksPointsChangingArgs e) { }
     protected override void OnPointsChanged(RanksPointsChangedArgs e) { }
     protected override void OnRankChanged(RanksRankChangedArgs e)     { }
     protected override void OnPlayersPurged(IReadOnlyList<ulong> ids) { }
@@ -136,58 +119,33 @@ internal sealed class MyModule : RanksModuleBase
 }
 ```
 
-| Member | Gives you |
-|--------|-----------|
+| Member | Description |
+|--------|-------------|
 | `Api` | The `IRanksApi` instance |
 | `Core` | `ISwiftlyCore` |
-| `ModuleId` | Abstract — core derives your migration ledger from it |
+| `ModuleId` | Abstract. Core derives your migration ledger from it |
 | `ConnectionName` | Core's connection |
 | `Table(baseName)` | A table name with the operator's prefix and suffix applied |
 | `RegisterMigrations(assembly)` | Hands migrations to core's runner |
-| `Register()` / `Unregister()` | Subscribe and unsubscribe |
+| `Register()` / `Unregister()` | Subscribe and unsubscribe. Both idempotent |
 
-`Register()` subscribes every handler and then resolves readiness: it calls `OnCoreReady`
-immediately if core is already up, otherwise subscribes to `CoreReady`. You never write that branch
-yourself.
+`Register()` subscribes every handler, then calls `OnCoreReady` immediately if core is already up or subscribes to `CoreReady` otherwise. Call it from the bridge's `Attach` and `Unregister()` from `Unload`.
 
-> [!WARNING]
-> **`Register()` is idempotent, and that guard is load-bearing.** The handshake re-runs on every
-> plugin load and unload, so an unguarded `+=` is one duplicate subscription per rebuild — and
-> duplicate subscriptions mean duplicate awards.
-
-Call `Register()` from `Attach`, and `Unregister()` from `Unload`.
-
-> [!NOTE]
-> **`RanksModuleBase` is deliberately not a feature base.** Core's menu is closed to modules, so
-> there is no per-player toggle and no menu registration here. Acquisition and JIT isolation stay in
-> your own `BasePlugin`, because a constructor parameter typed `IRanksApi` means the caller already
-> holds one.
+The handshake re-runs on every plugin load and unload, so an unguarded `+=` is one duplicate subscription per rebuild.
 
 ---
 
 ## 5. Migrations
 
-Core owns the runner. Register from the handshake, **not** from `Load`:
-
 ```csharp
-protected override void OnCoreReady()
-{
-    RegisterMigrations(typeof(MyModule).Assembly);
-}
-```
+protected override void OnCoreReady() => RegisterMigrations(typeof(MyModule).Assembly);
 
-Idempotent — core dedupes on `(assembly, pluginId)` and migrates each exactly once per process.
-
-Resolve table names through core:
-
-```csharp
 var table = Table("my_stats");   // -> "de_my_stats_s1" on a prefixed server
 ```
 
-> [!WARNING]
-> **Never build a table name yourself and never run your own migration runner.** Your tables would
-> miss the operator's prefix and suffix, so a module writing `my_stats` on a server where everything
-> else is `de_my_stats_s1` silently creates a second, orphan table.
+Core owns the runner and dedupes on `(assembly, pluginId)`. Register from the handshake, not `Load`.
+
+Never build a table name yourself and never run your own migration runner — your tables would miss the operator's prefix and suffix.
 
 ---
 
@@ -199,20 +157,11 @@ var table = Table("my_stats");   // -> "de_my_stats_s1" on a prefixed server
 Api.AddPoints(steamId, 25, "mymodule.objective");
 ```
 
-That goes through core's gates, the VIP multiplier, one away-from-zero rounding, the per-player
-`!togglepointmsg` preference and round-end batching — rather than you reimplementing five things
-and drifting from core on each.
+Goes through core's gates, the VIP multiplier, rounding, the per-player `!togglepointmsg` preference and round-end batching. `reason` is a stable key, never prose. Pass `showMessage: false` to print your own line.
 
-`reason` is a **stable key, never prose**. Pass `showMessage: false` if you print your own line.
+Do not score from `PointsChanging` — subscriber order across modules is undefined and each sees the previous one's `Amount`. Use it to veto (`Cancel = true`) or adjust your own known case.
 
-> [!CAUTION]
-> **Do not score from `PointsChanging`.** Subscriber order across modules is undefined and each sees
-> the previous one's `Amount`, so two modules scaling the same award compose in an order nobody
-> chose. Use it to **veto** (`Cancel = true`) or to adjust *your own* known case, not to score.
-
-> [!WARNING]
-> **Do not register game-event hooks for scoring.** Core already hooks them; a second subscriber
-> means double-counting.
+Do not register game-event hooks for scoring. Core already hooks them.
 
 ### Claiming a kill
 
@@ -226,26 +175,11 @@ public RanksKillClaim? ClaimKill(RanksKillContext ctx)
 }
 ```
 
-Core asks **before** awarding, which is the only ordering under which `SuppressCoreAwards` is
-expressible. Return `null` to leave the kill to core.
+Core asks before awarding, so `SuppressCoreAwards` is expressible. Return `null` to leave the kill to core. Runs on the game thread inside core's award path — return fast and do not touch the database. At most one arbiter is active; a second registration replaces the first.
 
-Runs on the game thread inside core's award path — return fast, and do not touch the database.
+### Absolute
 
-At most one arbiter is active; a second registration replaces the first.
-
-### Absolute scoring
-
-An absolute module replaces core's scoring entirely. The operator sets
-`Rank.UseCoreRankingLogic: false`; core then awards nothing but keeps persistence, the ladder, the
-scoreboard and the commands.
-
-Read `GetPointSettings()` for the operator's stated intent — `MinPlayers`, `StartPoints`,
-`MinPoints`, `WarmupPoints`, `PointsForBots` — and honour it yourself, rather than asking the
-operator to configure the same thing twice.
-
-> [!WARNING]
-> **At most one absolute module may run, and core does not police it.** Warn at startup if you see
-> `ArePointsEnabled` still true; do not override core's config.
+The operator sets `Rank.UseCoreRankingLogic: false` and core stops awarding while keeping persistence, the ladder, the scoreboard and the commands. Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `PointsForBots` and honour them yourself. At most one absolute module may run; core does not police it.
 
 ---
 
@@ -258,23 +192,13 @@ Api.SetDisplayOverride(player, new RanksDisplayOverride(
     TagPrefix: "[P2] "));
 ```
 
-> [!CAUTION]
-> **Never write `Clan`, `CompetitiveRankType` or `CompetitiveRanking` yourself.** Core rewrites all
-> three on every apply, so a module writing them fights core on a repeating timer and produces
-> flicker.
+Every field is optional; `null` keeps core's answer. Core resolves the tier, the icon and the tag from the overlay. Never write `Clan`, `CompetitiveRankType` or `CompetitiveRanking` yourself — core rewrites all three on every apply.
 
-Every field is optional; `null` keeps core's answer. Core resolves the tier, the icon and the tag
-from the overlay, so they move together.
-
-Session-scoped and never persisted — re-apply from `OnPlayerDataLoaded` if it should survive a
-reconnect, and clear it in `Unload` so a deduction is not left on screen with nothing maintaining
-it.
+Overlays are session-scoped and never persisted. Re-apply from `OnPlayerDataLoaded` to survive a reconnect, and clear them in `Unload`.
 
 ---
 
 ## 8. Configuration
-
-Bind off the configuration root SwiftlyS2 already owns and watches, so a save reloads live:
 
 ```csharp
 Core.Configuration
@@ -288,60 +212,33 @@ _config = Core.Configuration.Manager.GetSection("MySection").Get<MyConfig>() ?? 
 _reload = ChangeToken.OnChange(Core.Configuration.Manager.GetReloadToken, () =>
 {
     _config = Core.Configuration.Manager.GetSection("MySection").Get<MyConfig>() ?? new MyConfig();
-    // re-apply
 });
 ```
 
-`addMissingKeys: true` is the third argument — a plugin upgrade inserts new keys into an existing
-file with their defaults, leaving the operator's values and formatting alone.
+The third argument to `InitializeJsonWithModel` inserts keys missing from an existing file. `GetConfigPath` is required — `AddJsonFile` resolves relative to the process working directory.
 
-> [!WARNING]
-> **`GetConfigPath` is required.** `AddJsonFile` resolves relative to the process working directory,
-> not the plugin folder, so a bare filename reads the wrong file or nothing at all.
-
-> [!NOTE]
-> **The binder *appends* file entries onto model defaults for list-shaped settings.** A default
-> alias cannot be removed by deleting its line — only by overriding the whole list. Dedupe on load
-> if that matters.
-
-Command names stay **restart-only**: renaming one needs the old registration dropped, which a
-reload cannot do.
+The binder appends file entries onto model defaults for list-shaped settings, so a default entry cannot be removed by deleting its line. Command names are restart-only.
 
 ---
 
-## 9. Publish a contract of your own
+## 9. Publish your own contract
 
-If other plugins should read your data, publish your own shared interface — `Ranks.MyModule.Api.v1`
-— and ship a `MyModule.Contract.dll` alongside your plugin.
+Publish a shared interface such as `Ranks.MyModule.Api.v1` and ship a `MyModule.Contract.dll` alongside your plugin. Consumers reference it with `Private="false"` and apply the same isolation rules against your contract.
 
-Consumers reference it with `Private="false"` and follow the same isolation rules against *your*
-contract.
-
-> [!CAUTION]
-> **Additive only after 1.0.** There is no package registry and therefore no version negotiation: a
-> renamed or re-signed member is a `MissingMethodException` at call time rather than a build error
-> anyone sees.
+The API is additive-only after 1.0: a renamed or re-signed member is a `MissingMethodException` at call time, not a build error.
 
 ---
 
 ## Checklist
 
 - [ ] `Ranks.Contract` referenced with `Private="false"`
-- [ ] Exactly one file names contract types; fields are `object?`; every entry point is `NoInlining`
-- [ ] The `try`/`catch` is at the **call site**, not inside the bridge
+- [ ] One file names contract types; fields are `object?`; entry points are `NoInlining`
+- [ ] `try`/`catch` at the call site, not inside the bridge
 - [ ] Acquired with `TryGetSharedInterface`, failing closed on the miss
-- [ ] Acquire from **both** `UseSharedInterface` and `OnSharedInterfaceInjected`
-- [ ] Missing core logs a warning from `OnAllPluginsLoaded` and idles — never fails the host
+- [ ] Acquired from both `UseSharedInterface` and `OnSharedInterfaceInjected`
+- [ ] Absence reported from `OnAllPluginsLoaded`
 - [ ] `Register()` from the handshake, `Unregister()` from `Unload`
-- [ ] Migrations registered from `OnCoreReady`, table names through `Table(...)`
-- [ ] Points written through `AddPoints` — not from `PointsChanging`, not from your own event hooks
-- [ ] Scoreboard changed through the overlay — never by writing `Clan` or the rank fields
+- [ ] Migrations from `OnCoreReady`, table names through `Table(...)`
+- [ ] Points through `AddPoints`, not `PointsChanging` or your own event hooks
+- [ ] Scoreboard through the overlay, never by writing `Clan` or the rank fields
 - [ ] Overlays cleared in `Unload`
-
----
-
-## Next steps
-
-- [API Reference](API-Reference) — every member in detail
-- [Modules](Modules) — the four kinds and what composes
-- [Building](Building) — building and packaging

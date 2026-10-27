@@ -1,10 +1,8 @@
 # Ranks_CustomCombos
 
-Operator-defined kill combinations. **Kind: additive** by default — a matched combo pays on top of
-core's kill award. It can also be configured to replace it.
+Operator-defined kill combinations. **Kind: additive** by default; a matched combo pays on top of core's kill award. Table: `ranks_combos`.
 
-Core prices single attributes (`headshot`, `noscope`, `knife_kill`). This module prices
-**combinations** of them, which core deliberately does not.
+Core prices single attributes. This module prices combinations of them.
 
 ---
 
@@ -18,19 +16,13 @@ Core prices single attributes (`headshot`, `noscope`, `knife_kill`). This module
 
 ## Configuration
 
-Config file: `addons/swiftlys2/plugins/Ranks_CustomCombos/config.jsonc`
-
-<details open>
-<summary>Default <code>config.jsonc</code></summary>
+`addons/swiftlys2/plugins/Ranks_CustomCombos/config.jsonc`
 
 ```jsonc
 {
   "Combos": {
     "SuppressCoreAwards": false,
-
-    // Empty on purpose. What a combination is worth is a balance decision, not a default.
     "Rules": {},
-
     "Database": {
       "FlushIntervalSeconds": 120
     },
@@ -41,38 +33,43 @@ Config file: `addons/swiftlys2/plugins/Ranks_CustomCombos/config.jsonc`
 }
 ```
 
-</details>
-
-> [!NOTE]
-> **No combos ship by default.** Copy what you want from `resources/examples/combos.jsonc` — what a
-> combination is worth is a balance decision, not something a plugin should guess.
+No combos ship by default. Copy what you want from `resources/examples/combos.jsonc`.
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `SuppressCoreAwards` | bool | `false` | A matched combo **replaces** core's kill award instead of adding to it |
+| `SuppressCoreAwards` | bool | `false` | A matched combo replaces core's kill award instead of adding to it |
 | `Rules` | object | `{}` | The combos, keyed by name |
-| `Database.FlushIntervalSeconds` | int | `120` | How often counts are written; minimum 15 |
+| `Database.FlushIntervalSeconds` | int | `120` | Write interval. Minimum 15 |
 | `General.DetailedLogging` | bool | `false` | Narrates expected flow |
 
 ### Per-combo fields
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `RequiresAll` | — | Every attribute must be present. **Required** |
+| `RequiresAll` | — | Every attribute must be present. Required |
 | `RequiresNone` | `[]` | None of these may be present |
-| `Count` | `1` | Matching kills needed **on the same tick** |
-| `Points` | — | What it pays. **Required**, non-zero |
+| `Count` | `1` | Matching kills needed on the same tick |
+| `Points` | — | What it pays. Required, non-zero |
 | `Message` | `combo.<name>` | Translation key for the chat line |
+
+```jsonc
+{
+  "Combos": {
+    "Rules": {
+      "noscope_hs":  { "RequiresAll": [ "headshot", "noscope" ], "Points": 10 },
+      "nade_double": { "RequiresAll": [ "weapon_class:grenade" ], "Count": 2, "Points": 75 }
+    }
+  }
+}
+```
+
+Add a `combo.<name>` entry to `resources/translations/en.jsonc` for each combo. A missing key falls back to the bare combo name.
 
 ---
 
-## The attribute vocabulary
-
-Combos are yours; the vocabulary is not.
+## Attributes
 
 ### Flags
-
-Named for the death-event field they read, so a name can be checked against an event dump.
 
 | Attribute | True when |
 |-----------|-----------|
@@ -82,22 +79,18 @@ Named for the death-event field they read, so a name can be checked against an e
 | `dominated` | The kill started a domination |
 | `headshot` | The kill was a headshot |
 | `noscope` | Fired without scoping |
-| `penetrated` | The bullet went through a surface — a wallbang |
+| `penetrated` | The bullet went through a surface |
 | `revenge` | The kill was revenge on a dominator |
 | `team_kill` | Attacker and victim on the same team |
 | `thrusmoke` | The bullet passed through smoke |
 
-> [!NOTE]
-> **Four of these core does not price at all** — `attackerinair`, `assistedflash`, `dominated` and
-> `revenge`. A one-attribute combo on any of them is the only way to score it.
+Core does not price `attackerinair`, `assistedflash`, `dominated` or `revenge` at all.
 
 ### Valued
 
-These take a value after a colon.
-
 | Attribute | Matches |
 |-----------|---------|
-| `distance:<units>` | At or past that many source units — `2000` ≈ 50 m |
+| `distance:<units>` | At or past that many source units. `2000` ≈ 50 m |
 | `hitgroup:<n>` | That exact hitgroup — `1` head, `2` chest, `3` stomach, `4`/`5` arms, `6`/`7` legs |
 | `weapon:<classname>` | That exact weapon, e.g. `weapon:weapon_ak47` |
 
@@ -108,107 +101,33 @@ These take a value after a colon.
 | `first_blood` | The first kill of the round |
 | `weapon_class:<class>` | One of `knife` `grenade` `inferno` `taser` `pistol` `smg` `rifle` `sniper` `shotgun` `heavy` |
 
-An unknown attribute is reported at load with the combo named, and skipped — it does not silently
-never match.
+An unknown attribute is reported at load with the combo named, and skipped.
 
 ---
 
-## Example
+## Matching
 
-<details open>
-<summary>Two combos, for reference</summary>
+Core hands this module the kill's attributes before awarding anything, and awards the claim through its own pipeline — so combos get core's gates, the VIP multiplier, rounding, the `!togglepointmsg` preference and round-end batching.
 
-```jsonc
-{
-  "Combos": {
-    "SuppressCoreAwards": false,
-    "Rules": {
-      "noscope_hs": {
-        "RequiresAll": [ "headshot", "noscope" ],
-        "Points": 10
-      },
-      "nade_double": {
-        "RequiresAll": [ "weapon_class:grenade" ],
-        "Count": 2,
-        "Points": 75
-      }
-    }
-  }
-}
-```
+Rules are tried most-specific first; the first whose `Count` is satisfied wins. Only one combo pays per kill: given `[headshot, noscope] = 10` and `[headshot, noscope, penetrated] = 25`, a no-scope wallbang headshot pays 25, not 35. Ties go to config order.
 
-</details>
-
-Add a `combo.<name>` entry to `resources/translations/en.jsonc` for each combo. A missing key falls
-back to the bare combo name rather than printing a raw marker.
+A combo is counted whenever it matches, including when a gate refuses the points. The exceptions are the gates that drop the death event itself — with core's `PointsForBots` or `WarmupPoints` off, those kills never reach this module.
 
 ---
 
-## How it works
+## `Count` and suppression
 
-**Core asks this module what to do with a kill before it awards anything**, and awards the answer
-through its own pipeline.
+`Count` is same-tick only — for one grenade killing three players, not a streak. `Count` above 1 with `SuppressCoreAwards` is rejected at load, because core asks per kill and the earlier kills are already paid by the time the last arrives.
 
-**Matching.** Core computes the kill's attributes once and hands them over. Rules are tried
-most-specific first; the first whose `Count` is satisfied wins.
+Suppression covers `core.kill`, attribute awards and weapon class. It does **not** cover the killstreak, and never the `kills` / `deaths` / `assists` counters. A kill matching no combo is unaffected.
 
-> [!NOTE]
-> **Several combos can match one kill, but only one pays.** Given `[headshot, noscope] = 10` and
-> `[headshot, noscope, penetrated] = 25`, a no-scope wallbang headshot pays **25, not 35**. Ties go
-> to config order, so reordering the file changes which of two equally specific combos wins.
-
-**Awarding.** Because the claim runs through core, it gets core's gates, the VIP multiplier, one
-away-from-zero rounding, the per-player `!togglepointmsg` preference and round-end batching for
-free — rather than this module reimplementing five things and drifting.
-
-That ordering is also what makes `SuppressCoreAwards` possible at all: a plugin watching the death
-event on its own cannot stop core, and plugin order is not guaranteed.
-
-**Counting.** A combo is counted whenever it matches, including when a gate refuses the points —
-points are a judgement, counters are facts. The exceptions are the two gates that drop the death
-event itself: with core's `PointsForBots` off a bot-involved kill never reaches this module, and
-with `WarmupPoints` off neither does a warmup kill.
-
-```
-Kill → Core computes attributes → Module matches → Claim → Core gates, multiplies, rounds → Points + chat
-```
+Do not enable `SuppressCoreAwards` alongside an absolute rating module.
 
 ---
 
-## `Count` is same-tick only
+## API
 
-It is for **one grenade killing three players**, not a streak. Streaks and timed multi-kills are
-core's, which already has eleven tiers and a configurable window.
-
-> [!WARNING]
-> **`Count` above 1 cannot be combined with `SuppressCoreAwards`**, and is rejected at load. Core
-> asks per kill, so the first two kills of a three-kill run are already paid by the time the third
-> arrives, and suppressing only the last would be unpredictable.
-
----
-
-## What suppression covers
-
-| | Suppressed? |
-|---|---|
-| `core.kill`, attribute awards, weapon class | Yes |
-| Killstreak | **No** — a streak belongs to the round, not this kill |
-| `kills` / `deaths` / `assists` counters | **Never** |
-
-A kill matching no combo is unaffected, or an ordinary kill would pay nothing.
-
-> [!WARNING]
-> **Do not enable `SuppressCoreAwards` alongside an absolute rating module** such as
-> [Ranks_EloPoints](Module-EloPoints). Both would be deciding the same number, and nothing detects
-> it. Additive mode is safe with either.
-
----
-
-## For plugin developers
-
-Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's
-release zip under `resources/exports/` — reference it with `Private="false"` and do not copy it
-next to your plugin.
+Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's release zip under `resources/exports/`; reference it with `Private="false"`.
 
 ```csharp
 public interface ICustomCombosApi
@@ -221,30 +140,17 @@ public interface ICustomCombosApi
 }
 ```
 
-Both async methods include the player's **unflushed** counts, so a figure read here matches what
-`!combos` prints. `ConfiguredCombos` is synchronous because it reads the loaded rule set rather
-than the database — the only way to render a combo an operator has configured but nobody has landed
-yet.
-
-Combo keys are operator-defined, so the set is server-specific: treat an unfamiliar key as ordinary
-data, not an error.
+Both async methods include the unflushed session counts. `ConfiguredCombos` reads the loaded rule set, so it lists combos nobody has landed yet. Combo keys are operator-defined, so the set is server-specific.
 
 ---
 
 ## Troubleshooting
 
-| Problem | Possible Cause | Solution |
-|---------|----------------|----------|
+| Problem | Cause | Solution |
+|---------|-------|----------|
 | Nothing is awarded | No combos configured | Copy from `resources/examples/combos.jsonc` |
 | "this module is idle" at startup | Ranks is not installed | Install Ranks alongside it |
 | A combo was skipped at load | Unknown attribute, empty `RequiresAll`, zero `Points`, or `Count` with suppression | The log names the combo and the reason |
 | Chat shows `noscope_hs` instead of words | No `combo.noscope_hs` translation | Add it to `resources/translations/en.jsonc` |
 | A combo never fires | A more specific combo is winning | Check for an overlapping combo with more attributes |
 | Points look doubled | Additive mode is intended | Enable `SuppressCoreAwards` to replace instead |
-
----
-
-## Next steps
-
-- [Points and Events](Points-And-Events) — what core already prices
-- [Modules](Modules) — additive vs absolute
