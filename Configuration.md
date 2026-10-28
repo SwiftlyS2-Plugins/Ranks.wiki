@@ -128,7 +128,7 @@ Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core 
 | `DynamicDeathPoints` | bool | `true` | Scale deaths by the rank gap |
 | `DynamicDeathMin` | double | `0.5` | Multiplier against the strongest attacker |
 | `DynamicDeathMax` | double | `3.0` | Multiplier against the weakest attacker |
-| `LongDistanceUnits` | int | `2000` | Distance that counts as `core.long_distance`. ~50 m |
+| `LongDistanceUnits` | int | `2000` | Distance that counts as `long_distance`. ~50 m |
 | `SecondsBetweenKills` | int | `0` | Killstreak window. `0` = no time limit |
 | `KillstreakResetOnRoundEnd` | bool | `true` | Clear streaks at round end |
 | `ShowPlayerNames` | bool | `false` | Name the counterparty in point messages |

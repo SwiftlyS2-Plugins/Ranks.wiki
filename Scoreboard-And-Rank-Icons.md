@@ -4,6 +4,8 @@ Core writes the player's rank into CS2's own scoreboard fields rather than drawi
 
 Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). The fields are protected schema fields; with the flag on the write throws, core logs a warning, and icons never appear while clan tags and score sync keep working.
 
+Core also writes the scoreboard's wins column from the player's `match_wins`. CS2 derives the icon partly from that value, so leaving it alone makes every player show the same rank.
+
 ---
 
 ## Modes

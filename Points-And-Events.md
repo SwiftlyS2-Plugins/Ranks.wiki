@@ -2,7 +2,7 @@
 
 `points.jsonc` prices every action core recognises. 44 entries: 33 named events and 11 killstreak tiers.
 
-Attribute awards stack on the base kill. A knife headshot pays `core.kill` + `core.headshot` + `core.knife_kill` = 10 at the defaults.
+Attribute awards stack on the base kill. A knife headshot pays `kill` + `headshot` + `knife_kill` = 10 at the defaults.
 
 Setting a value to `0` disables the award and its chat message, not the stat counter. Negative values are penalties, floored by `Rank.MinPoints`.
 
@@ -14,51 +14,51 @@ Setting a value to `0` disables the award and its chat message, not the stat cou
 {
   "Points": {
     "Values": {
-      "core.kill": 2,
-      "core.death": -3,
-      "core.assist": 1,
-      "core.assist_flash": 1,
-      "core.headshot": 3,
-      "core.suicide": 0,
-      "core.team_kill": 0,
-      "core.team_assist": 0,
-      "core.noscope": 5,
-      "core.wallbang": 4,
-      "core.through_smoke": 3,
-      "core.blind_kill": 3,
-      "core.long_distance": 3,
-      "core.knife_kill": 5,
-      "core.taser_kill": 5,
-      "core.grenade_kill": 5,
-      "core.inferno_kill": 5,
-      "core.impact_kill": 5,
-      "core.bomb_plant": 10,
-      "core.bomb_defuse": 10,
-      "core.bomb_defuse_others": 10,
-      "core.bomb_exploded": 10,
-      "core.bomb_pickup": 2,
-      "core.bomb_drop": -2,
-      "core.hostage_rescue": 10,
-      "core.hostage_rescue_all": 10,
-      "core.hostage_hurt": 0,
-      "core.hostage_kill": -20,
-      "core.round_win": 2,
-      "core.round_lose": -2,
-      "core.mvp": 10,
-      "core.match_win": 15,
-      "core.match_lose": -5,
+      "kill": 2,
+      "death": -3,
+      "assist": 1,
+      "assist_flash": 1,
+      "headshot": 3,
+      "suicide": 0,
+      "team_kill": 0,
+      "team_assist": 0,
+      "noscope": 5,
+      "wallbang": 4,
+      "through_smoke": 3,
+      "blind_kill": 3,
+      "long_distance": 3,
+      "knife_kill": 5,
+      "taser_kill": 5,
+      "grenade_kill": 5,
+      "inferno_kill": 5,
+      "impact_kill": 5,
+      "bomb_plant": 10,
+      "bomb_defuse": 10,
+      "bomb_defuse_others": 10,
+      "bomb_exploded": 10,
+      "bomb_pickup": 2,
+      "bomb_drop": -2,
+      "hostage_rescue": 10,
+      "hostage_rescue_all": 10,
+      "hostage_hurt": 0,
+      "hostage_kill": -20,
+      "round_win": 2,
+      "round_lose": -2,
+      "mvp": 10,
+      "match_win": 15,
+      "match_lose": -5,
 
-      "core.streak_double": 5,
-      "core.streak_triple": 6,
-      "core.streak_domination": 7,
-      "core.streak_rampage": 8,
-      "core.streak_mega": 9,
-      "core.streak_ownage": 10,
-      "core.streak_ultra": 11,
-      "core.streak_killing_spree": 12,
-      "core.streak_monster": 13,
-      "core.streak_unstoppable": 14,
-      "core.streak_godlike": 15
+      "streak.double": 5,
+      "streak.triple": 6,
+      "streak.domination": 7,
+      "streak.rampage": 8,
+      "streak.mega": 9,
+      "streak.ownage": 10,
+      "streak.ultra": 11,
+      "streak.killing_spree": 12,
+      "streak.monster": 13,
+      "streak.unstoppable": 14,
+      "streak.godlike": 15
     }
   }
 }
@@ -78,7 +78,7 @@ Setting a value to `0` disables the award and its chat message, not the stat cou
 | Bomb | `bomb_plant`, `bomb_defuse`, `bomb_defuse_others`, `bomb_exploded`, `bomb_pickup`, `bomb_drop` |
 | Hostage | `hostage_rescue`, `hostage_rescue_all`, `hostage_hurt`, `hostage_kill` |
 | Objectives | `round_win`, `round_lose`, `mvp`, `match_win`, `match_lose` |
-| Killstreaks | `streak_double` … `streak_godlike` |
+| Killstreaks | `streak.double` … `streak.godlike` |
 
 ---
 
@@ -86,17 +86,17 @@ Setting a value to `0` disables the award and its chat message, not the stat cou
 
 | Kills | Key |
 |-------|-----|
-| 2 | `core.streak_double` |
-| 3 | `core.streak_triple` |
-| 4 | `core.streak_domination` |
-| 5 | `core.streak_rampage` |
-| 6 | `core.streak_mega` |
-| 7 | `core.streak_ownage` |
-| 8 | `core.streak_ultra` |
-| 9 | `core.streak_killing_spree` |
-| 10 | `core.streak_monster` |
-| 11 | `core.streak_unstoppable` |
-| 12+ | `core.streak_godlike` |
+| 2 | `streak.double` |
+| 3 | `streak.triple` |
+| 4 | `streak.domination` |
+| 5 | `streak.rampage` |
+| 6 | `streak.mega` |
+| 7 | `streak.ownage` |
+| 8 | `streak.ultra` |
+| 9 | `streak.killing_spree` |
+| 10 | `streak.monster` |
+| 11 | `streak.unstoppable` |
+| 12+ | `streak.godlike` |
 
 Controlled by `Points.KillStreaksEnabled`, `Points.SecondsBetweenKills` and `Points.KillstreakResetOnRoundEnd`.
 

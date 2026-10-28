@@ -119,7 +119,7 @@ A combo is counted whenever it matches, including when a gate refuses the points
 
 `Count` is same-tick only — for one grenade killing three players, not a streak. `Count` above 1 with `SuppressCoreAwards` is rejected at load, because core asks per kill and the earlier kills are already paid by the time the last arrives.
 
-Suppression covers `core.kill`, attribute awards and weapon class. It does **not** cover the killstreak, and never the `kills` / `deaths` / `assists` counters. A kill matching no combo is unaffected.
+Suppression covers `kill`, attribute awards and weapon class. It does **not** cover the killstreak, and never the `kills` / `deaths` / `assists` counters. A kill matching no combo is unaffected.
 
 Do not enable `SuppressCoreAwards` alongside an absolute rating module.
 

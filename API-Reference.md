@@ -55,7 +55,7 @@ Carries no leaderboard position — that needs a query, through `GetPositionAsyn
 
 Valid keys: `points` or `core.points`, `core.kills`, `core.deaths`, `core.assists`, `core.round_wins`, `core.round_losses`, `core.match_wins`, `core.match_losses`, `core.bombs_planted`, `core.bombs_defused`.
 
-Stat keys are plural; point-event keys are singular. `core.kill` is a point event and returns `0` here — the counter is `core.kills`.
+Stat keys keep the `core.` prefix that point-event keys dropped. `kill` is a point event and returns `0` here — the counter is `core.kills`.
 
 ---
 
@@ -97,7 +97,7 @@ These hit the database. Do not call them from an event handler.
 public sealed class RanksPointsChangingArgs
 {
     public required ulong   SteamId             { get; init; }
-    public required string  EventKey            { get; init; }  // e.g. "core.death"
+    public required string  EventKey            { get; init; }  // e.g. "death"
     public required ulong?  CounterpartySteamId { get; init; }  // attacker on a death, victim on a kill
     public required int     BaseAmount          { get; init; }  // before any multiplier
 
