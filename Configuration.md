@@ -105,7 +105,7 @@ See [Database](Database).
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `RankMode` | int | `1` | `0` Off, `1` Premier, `2` Competitive, `3` Wingman, `5` Custom. `4` is unused. Names such as `"Premier"` are also accepted |
+| `RankMode` | int | `1` | `0` Off, `1` Premier, `2` Competitive, `3` Wingman, `4` Custom |
 | `ScoreSync` | bool | `false` | Mirror points into the scoreboard score column |
 | `Clantags` | bool | `false` | Write the tier's `Tag` into the clan tag |
 | `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive and Wingman only |

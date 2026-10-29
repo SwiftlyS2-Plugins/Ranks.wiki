@@ -16,12 +16,10 @@ Core also writes the scoreboard's wins column from the player's `match_wins`. CS
 | `Premier` *(default)* | `1` | The point total as a CS Rating | — | — |
 | `Competitive` | `2` | The 18 skill-group icons | Tier's `SkillGroup` + offset | 18 |
 | `Wingman` | `3` | The Wingman icons | Tier's `SkillGroup` + offset | 18 |
-| `Custom` | `5` | A replacement icon set | Rank ladder position via `CustomRank*` | `CustomRankMax` |
+| `Custom` | `4` | A replacement icon set | Rank ladder position via `CustomRank*` | `CustomRankMax` |
 
-`RankMode` is written as the number. The name works too, so a config carrying `"Premier"` keeps
-working. **`4` is not a mode** — it was Danger Zone, whose icons CS2 does not ship; the gap stays so
-that renumbering cannot silently re-point an existing config. Setting it, or any other unknown
-number, logs a warning and falls back to Premier.
+`RankMode` is a number. Any value outside the table logs a warning and falls back to Premier —
+including `5`, which is what `Custom` was before the Danger Zone slot at `4` was removed.
 
 `Premier` renders the point total itself, so it suits a coarse rank ladder. The icon modes replace the number with one of a fixed set, so they want a rank ladder with one tier per icon — 18 for Competitive and Wingman.
 
@@ -60,7 +58,7 @@ The addon above ships `skillgroup26283401` through `skillgroup26283500`, so the 
 {
   "Ranks": {
     "Scoreboard": {
-      "RankMode": 5,
+      "RankMode": 4,
       "CustomRankBase": 26283401,
       "CustomRankMax": 100,
       "CustomRankMargin": 0
