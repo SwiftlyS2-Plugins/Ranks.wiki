@@ -129,7 +129,7 @@ Do not enable `SuppressCoreAwards` alongside an absolute rating module.
 
 ## API
 
-Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's release zip under `resources/exports/`; reference it with `Private="false"`.
+Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's release zip twice — under `resources/exports/`, the copy every other plugin binds to, and beside `Ranks_CustomCombos.dll`, so the module still loads when it is installed on an already-running server. Reference it with `Private="false"`.
 
 ```csharp
 public interface ICustomCombosApi

@@ -40,6 +40,7 @@
 | **[Ranks_EloPoints](Module-EloPoints)** | Faceit-style Elo rating in place of per-kill scoring |
 | **[Ranks_CustomCombos](Module-CustomCombos)** | Operator-defined kill combinations |
 | **[Ranks_Prestige](Module-Prestige)** | Prestige levels as a virtual point deduction |
+| **[Ranks_Importer](https://github.com/shmitzas/PluginDataImporters)** | One-shot migration from another ranking plugin — separate download |
 
 ## 🔌 For Developers
 

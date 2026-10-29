@@ -89,7 +89,7 @@ Consequences worth knowing:
 
 ## API
 
-Publishes `Ranks.EloPoints.Api.v1`. `Ranks_EloPoints.Contract.dll` ships in this module's release zip under `resources/exports/`; reference it with `Private="false"`.
+Publishes `Ranks.EloPoints.Api.v1`. `Ranks_EloPoints.Contract.dll` ships in this module's release zip twice — under `resources/exports/`, the copy every other plugin binds to, and beside `Ranks_EloPoints.dll`, so the module still loads when it is installed on an already-running server. Reference it with `Private="false"`.
 
 ```csharp
 public interface IEloPointsApi

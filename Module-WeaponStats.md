@@ -85,7 +85,7 @@ At the defaults, on a server without warmup, `SUM(ranks_weapon_stats.kills)` per
 
 ## API
 
-Publishes `Ranks.WeaponStats.Api.v1`. `Ranks_WeaponStats.Contract.dll` ships in this module's release zip under `resources/exports/`; reference it with `Private="false"`.
+Publishes `Ranks.WeaponStats.Api.v1`. `Ranks_WeaponStats.Contract.dll` ships in this module's release zip twice — under `resources/exports/`, the copy every other plugin binds to, and beside `Ranks_WeaponStats.dll`, so the module still loads when it is installed on an already-running server. Reference it with `Private="false"`.
 
 ```csharp
 public interface IWeaponStatsApi

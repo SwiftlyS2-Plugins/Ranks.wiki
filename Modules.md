@@ -15,6 +15,8 @@ Drop a module into the same plugins directory as core and restart. Install order
 | [Ranks_CustomCombos](Module-CustomCombos) | additive | Operator-defined kill combinations, `!combos` |
 | [Ranks_Prestige](Module-Prestige) | display | Prestige levels as a virtual point deduction, `!prestige` |
 
+[Ranks_Importer](https://github.com/shmitzas/PluginDataImporters) is not a module in this sense, and no longer ships with Ranks — it lives in [PluginDataImporters](https://github.com/shmitzas/PluginDataImporters) as a one-shot tool that moves players over from another ranking plugin and is then deleted. It has no kind, awards no points and adds no commands.
+
 ---
 
 ## Kinds
