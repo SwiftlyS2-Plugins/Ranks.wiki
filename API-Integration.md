@@ -221,13 +221,22 @@ public IMenu Build(IPlayer player) =>
     Core.Menu.CreateMenu("mymodule.stats")
         .WithTitle(Core.Localizer["menu.mystats.title"])
         .WithItemsPerPage(8)
-        .Add(new PagedCollectionComponent<IMenuComponent>(async () =>
+        .Add(new PagedCollectionComponent<MyStatRow>(async () =>
+            await _api.GetRowsAsync(player.SteamID).ConfigureAwait(false))
         {
-            var rows = await _api.GetRowsAsync(player.SteamID).ConfigureAwait(false);
-            return rows.Select(r => (IMenuComponent)new TextComponent(r.Label)).ToList();
-        }))
+            Formatter  = r => Core.Localizer["menu.mystats.row", r.Name, r.Value],
+            EmptyText  = Core.Localizer["menu.mystats.empty"],
+            FailedText = Core.Localizer["menu.mystats.error"],
+        })
         .Build();
 ```
+
+**`TItem` is your row type, never `IMenuComponent`.** The component renders each
+item through `Formatter`, which defaults to `ToString()` — passing components
+draws their type name on every line.
+
+A row is one centred line and clips at roughly **42 characters**. Keep the format
+short, and put anything sentence-length in chat instead.
 
 **`Build` runs on the game thread — never block in it.** Do the database work
 inside `PagedCollectionComponent`, which is built for exactly this; the example

@@ -84,6 +84,17 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 
 ---
 
+## Menus
+
+| Problem | Cause | Solution |
+|---------|-------|----------|
+| Menu keys ignore my config | The binds live in SwiftlyS2's `configs/menus/menus.jsonc` — **not** `core.jsonc`, and not in any Ranks config | Put them there. `"core.menu"` applies to every menu; a block named after the menu id (`"ranks.root"`) applies to one. See [Menus](Menus) |
+| Binds still ignored after editing the right file | That menu uses the `Chat` input method, where keys do not apply | Players pick entries with `!1`, `!2`, … instead |
+| Another plugin's binds apply to a Ranks menu | Two menus share an id | Ids must be plugin-namespaced; Ranks uses `ranks.*`, `weaponstats.*`, `customcombos.*`, `prestige.*` |
+| A row is cut off at both ends | Menu rows are one centred line, clipped near 42 characters | Shorten the translation; long text belongs in chat |
+
+---
+
 ## Modules
 
 | Problem | Cause | Solution |

@@ -19,9 +19,10 @@ Tables: `ranks_weapon_stats`, `ranks_hit_stats`, `ranks_weapon_hit_stats`, on co
 | `!weaponstats` | `!ws` | None | Your per-weapon table, best weapon first |
 
 This module adds **two** rows under `!rank` → Statistics: **Weapon stats** (what
-`!weaponstats` opens) and **Hit stats**, the per-hitbox breakdown. Hitgroup
-totals have no command of their own — the menu row is the only way to see them
-in game, alongside the API. See [Menus](Menus).
+`!weaponstats` opens) and **Overall Hit Stats**, the per-hitbox breakdown across
+every gun. Selecting a weapon in the first opens that gun's own hitbox breakdown.
+Hitgroup totals have no command of their own — the menu rows are the only way to
+see them in game, alongside the API. See [Menus](Menus).
 
 ---
 
