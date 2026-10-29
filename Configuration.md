@@ -38,7 +38,7 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
     "Scoreboard": {
       "RankMode": "Premier",
       "ScoreSync": false,
-      "Clantags": true,
+      "Clantags": false,
       "SkillGroupOffset": 0,
       "CustomRankBase": 0,
       "CustomRankMax": 18,
@@ -107,7 +107,7 @@ See [Database](Database).
 |---------|------|---------|-------------|
 | `RankMode` | string | `"Premier"` | `Off`, `Premier`, `Competitive`, `Wingman`, `Custom` |
 | `ScoreSync` | bool | `false` | Mirror points into the scoreboard score column |
-| `Clantags` | bool | `true` | Write the tier's `Tag` into the clan tag |
+| `Clantags` | bool | `false` | Write the tier's `Tag` into the clan tag |
 | `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive and Wingman only |
 | `CustomRankBase` | int | `0` | Icon number the lowest tier maps to. Custom only |
 | `CustomRankMax` | int | `18` | Rank ladder position past which tiers share one icon. Custom only |
