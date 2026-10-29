@@ -36,7 +36,7 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
       "FfaMode": false
     },
     "Scoreboard": {
-      "RankMode": "Premier",
+      "RankMode": 1,
       "ScoreSync": false,
       "Clantags": false,
       "SkillGroupOffset": 0,
@@ -105,7 +105,7 @@ See [Database](Database).
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `RankMode` | string | `"Premier"` | `Off`, `Premier`, `Competitive`, `Wingman`, `Custom` |
+| `RankMode` | int | `1` | `0` Off, `1` Premier, `2` Competitive, `3` Wingman, `5` Custom. `4` is unused. Names such as `"Premier"` are also accepted |
 | `ScoreSync` | bool | `false` | Mirror points into the scoreboard score column |
 | `Clantags` | bool | `false` | Write the tier's `Tag` into the clan tag |
 | `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive and Wingman only |
