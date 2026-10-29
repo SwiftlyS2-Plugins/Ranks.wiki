@@ -11,14 +11,14 @@ MySQL, MariaDB, PostgreSQL and SQLite are supported. Tables are created on first
 | Table | Holds |
 |-------|-------|
 | `ranks_players` | Points, the nine stat counters, first and last seen |
-| `ranks_settings` | Per-player preferences, such as `!togglepointmsg` |
+| `ranks_settings` | Per-player preferences, such as the **Settings → XP messages** toggle |
 | `ranks_migrations` | Core's schema-version ledger |
 
 Modules own their own tables and get their own ledger, named from the module's plugin id:
 
 | Module | Tables |
 |--------|--------|
-| `Ranks_WeaponStats` | `ranks_weapon_stats`, `ranks_hit_stats`, `ranks_migrations_weaponstats` |
+| `Ranks_WeaponStats` | `ranks_weapon_stats`, `ranks_hit_stats`, `ranks_weapon_hit_stats`, `ranks_migrations_weaponstats` |
 | `Ranks_EloPoints` | `ranks_elopoints` |
 | `Ranks_CustomCombos` | `ranks_combos` |
 | `Ranks_Prestige` | none |

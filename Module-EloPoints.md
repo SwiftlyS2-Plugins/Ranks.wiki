@@ -55,7 +55,7 @@ Registers no commands — the rounded rating is written into core's `points`, so
 | `Abandon.Penalty` | int | `25` | Deducted when a player leaves and never returns. `0` disables |
 | `General.DetailedLogging` | bool | `false` | Narrates expected flow |
 
-Read from core instead of configured here: `Rank.StartPoints`, `Rank.MinPoints`, `Rank.MinPlayers`, `Rank.WarmupPoints`, `Rank.PointsForBots`.
+Read from core instead of configured here: `Rank.StartPoints`, `Rank.MinPoints`, `Rank.MinPlayers`, `Rank.WarmupPoints`, `Rank.BotsEnabled`.
 
 ---
 

@@ -53,7 +53,7 @@ Carries no leaderboard position — that needs a query, through `GetPositionAsyn
 |--------|-------------|
 | `long GetStat(ulong steamId, string statKey)` | One of core's fixed counters |
 
-Valid keys: `points` or `core.points`, `core.kills`, `core.deaths`, `core.assists`, `core.round_wins`, `core.round_losses`, `core.match_wins`, `core.match_losses`, `core.bombs_planted`, `core.bombs_defused`.
+Valid keys: `points` or `core.points`, `core.kills`, `core.deaths`, `core.assists`, `core.headshots`, `core.hits`, `core.misses`, `core.round_wins`, `core.round_losses`, `core.match_wins`, `core.match_losses`, `core.bombs_planted`, `core.bombs_defused`.
 
 Stat keys keep the `core.` prefix that point-event keys dropped. `kill` is a point event and returns `0` here — the counter is `core.kills`.
 
@@ -169,7 +169,7 @@ Runs on the game thread inside core's award path — return fast and do not touc
 ```csharp
 public sealed record RanksPointSettings(
     bool UseCoreRankingLogic, int MinPlayers,
-    bool WarmupPoints, bool PointsForBots, bool FfaMode,
+    bool WarmupPoints, bool BotsEnabled, bool FfaMode,
     double VipMultiplier, IReadOnlyList<string> VipFlags,
     bool DynamicKillPoints,  double DynamicKillMin,  double DynamicKillMax,
     bool DynamicDeathPoints, double DynamicDeathMin, double DynamicDeathMax,
@@ -193,6 +193,43 @@ Call `RegisterMigrations` from the handshake, not `Load` — there is no API yet
 
 ---
 
+## Menu entries
+
+| Member | Description |
+|--------|-------------|
+| `void RegisterMenuEntry(string moduleId, RanksMenuEntry entry)` | Adds one row to core's menu |
+| `void UnregisterMenuEntries(string moduleId)` | Drops every row a module registered |
+
+```csharp
+public sealed record RanksMenuEntry
+{
+    public required string Section { get; init; }          // RanksMenuSections.*
+    public required string Label { get; init; }            // already localized
+    public required Func<IPlayer, IMenu?> Build { get; init; }
+    public int Order { get; init; }                        // ascending; core's own sit at 0
+}
+
+public static class RanksMenuSections
+{
+    public const string Statistics = "statistics";
+    public const string Settings   = "settings";
+    public const string Root       = "root";               // use sparingly
+}
+```
+
+Core calls `Build` when the player opens the parent and nests what it returns, so the module owns its own layout and paging. Returning `null` greys the row out.
+
+| Rule | Why |
+|------|-----|
+| `Build` runs on the **game thread** and must not block | Load inside a `PagedCollectionComponent`, as core's leaderboard does |
+| Entries are keyed on `(moduleId, Section, Label)` | The handshake re-runs on every load, so re-registering replaces rather than duplicates |
+| A throwing `Build` is one greyed row | Core guards the call and logs the module id |
+| `RanksModuleBase.Unregister` drops them for you | An entry outliving its module is a delegate into an unloaded assembly |
+
+An unrecognised `Section` is dropped rather than guessed at.
+
+---
+
 ## Display overrides
 
 | Member | Description |
@@ -213,7 +250,6 @@ public static class RanksDisplayModes
     public const string Premier = "Premier";
     public const string Competitive = "Competitive";
     public const string Wingman = "Wingman";
-    public const string DangerZone = "DangerZone";
     public const string Custom = "Custom";
 }
 ```

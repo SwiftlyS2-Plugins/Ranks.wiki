@@ -157,7 +157,7 @@ Never build a table name yourself and never run your own migration runner — yo
 Api.AddPoints(steamId, 25, "mymodule.objective");
 ```
 
-Goes through core's gates, the VIP multiplier, rounding, the per-player `!togglepointmsg` preference and round-end batching. `reason` is a stable key, never prose. Pass `showMessage: false` to print your own line.
+Goes through core's gates, the VIP multiplier, rounding, the per-player XP-messages preference and round-end batching. `reason` is a stable key, never prose. Pass `showMessage: false` to print your own line.
 
 Do not score from `PointsChanging` — subscriber order across modules is undefined and each sees the previous one's `Amount`. Use it to veto (`Cancel = true`) or adjust your own known case.
 
@@ -179,7 +179,7 @@ Core asks before awarding, so `SuppressCoreAwards` is expressible. Return `null`
 
 ### Absolute
 
-The operator sets `Rank.UseCoreRankingLogic: false` and core stops awarding while keeping persistence, the rank ladder, the scoreboard and the commands. Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `PointsForBots` and honour them yourself. At most one absolute module may run; core does not police it.
+The operator sets `Rank.UseCoreRankingLogic: false` and core stops awarding while keeping persistence, the rank ladder, the scoreboard and the commands. Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `BotsEnabled` and honour them yourself. At most one absolute module may run; core does not police it.
 
 ---
 
@@ -195,6 +195,54 @@ Api.SetDisplayOverride(player, new RanksDisplayOverride(
 Every field is optional; `null` keeps core's answer. Core resolves the tier, the icon and the tag from the overlay. Never write `Clan`, `CompetitiveRankType` or `CompetitiveRanking` yourself — core rewrites all three on every apply.
 
 Overlays are session-scoped and never persisted. Re-apply from `OnPlayerDataLoaded` to survive a reconnect, and clear them in `Unload`.
+
+---
+
+## Contributing a menu entry
+
+Your screen appears under core's **Statistics** category beside its own counters,
+so a player finds it without knowing your command exists.
+
+```csharp
+protected override void OnCoreReady() =>
+    RegisterMenuEntry(
+        RanksMenuSections.Statistics,
+        Core.Localizer["menu.mystats.title"],   // yours — core ships no key for it
+        _menus.Build,                            // Func<IPlayer, IMenu?>
+        order: 10);
+```
+
+Build the menu with your **own** `Core.Menu`. Core nests what you return, and a
+menu with no parent of its own is adopted by the row that opened it — which is
+what makes the player's back key land back on Statistics.
+
+```csharp
+public IMenu Build(IPlayer player) =>
+    Core.Menu.CreateMenu("mymodule.stats")
+        .WithTitle(Core.Localizer["menu.mystats.title"])
+        .WithItemsPerPage(8)
+        .Add(new PagedCollectionComponent<IMenuComponent>(async () =>
+        {
+            var rows = await _api.GetRowsAsync(player.SteamID).ConfigureAwait(false);
+            return rows.Select(r => (IMenuComponent)new TextComponent(r.Label)).ToList();
+        }))
+        .Build();
+```
+
+**`Build` runs on the game thread — never block in it.** Do the database work
+inside `PagedCollectionComponent`, which is built for exactly this; the example
+above is the whole pattern.
+
+The menu file itself names no `Ranks.Contract` type, so it needs none of the
+`[NoInlining]` isolation from §2 — only the `RegisterMenuEntry` call does, and
+that belongs in the bridge file alongside your other contract calls.
+
+You do not need to unregister: `RanksModuleBase.Unregister` drops your entries
+unconditionally, because an entry that outlives your module is a delegate into an
+unloaded assembly load context.
+
+Keep your own command as a shortcut to the same menu rather than a second
+surface — that is what stops the two disagreeing.
 
 ---
 

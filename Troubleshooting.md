@@ -23,7 +23,7 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 | Nobody earns anything | `Rank.UseCoreRankingLogic` is `false` | Set it back to `true` unless an absolute module is running |
 | Nothing awarded on a quiet server | Fewer humans than `Rank.MinPlayers` (default `4`) | Lower it |
 | Nothing awarded during warmup | `Rank.WarmupPoints` is `false` | Set it `true` |
-| Bot kills pay nothing and record no stats | `Rank.PointsForBots` is `false` | Set it `true`. The gate drops the whole death event |
+| Bot kills pay nothing and record no stats | `Rank.BotsEnabled` is `false` | Set it `true`. The gate drops the whole death event |
 | One event pays nothing | Its value is `0` in `points.jsonc` | `0` disables the award, not the counter |
 | Points look doubled | Two scoring modules, or a module hooking `player_death` itself | Only one absolute module may run |
 | Points higher than configured | Attribute awards stack on the base kill | See [Points and Events](Points-And-Events) |
@@ -51,7 +51,7 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 | No icon, but clan tags work | `FollowCS2ServerGuidelines` is `true` | Set it `false` in SwiftlyS2's core config |
 | No icon at all | `Scoreboard.RankMode` is `Off` | Pick a mode |
 | Icons are all the same | Every tier shares a `SkillGroup` | Spread them across the range |
-| Icons wrong in Competitive/Wingman/DangerZone | `SkillGroup` out of range, or an offset | Competitive and Wingman clamp to 18, Danger Zone to 15 |
+| Icons wrong in Competitive/Wingman | `SkillGroup` out of range, or an offset | Competitive and Wingman clamp to 18 |
 | Custom mode shows nothing | The addon is not downloaded by clients, or the base number is wrong | See [Custom mode](Scoreboard-And-Rank-Icons#custom-mode) |
 | Custom mode: top tiers share one icon | `CustomRankMax` is below your tier count | It is a rank ladder position; raise it |
 | No clan tag | `Scoreboard.Clantags` is `false` | Enable it |

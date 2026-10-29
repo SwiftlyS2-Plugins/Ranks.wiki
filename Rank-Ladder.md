@@ -37,7 +37,7 @@ These are CS2's Premier bands.
 | `Color` | Named chat colour for the rank name |
 | `Hex` | Hex colour |
 | `Points` | Threshold. A player at or above it holds this tier |
-| `SkillGroup` | Engine icon index. Read by `Competitive`, `Wingman` and `DangerZone` only |
+| `SkillGroup` | Engine icon index. Read by `Competitive` and `Wingman` only |
 
 `Custom` mode uses rank ladder **position** instead of `SkillGroup`; `Premier` and `Off` ignore it. See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
 
@@ -49,7 +49,6 @@ These are CS2's Premier bands.
 |------|-------|
 | `Premier` | 5–8 |
 | `Competitive`, `Wingman` | 18 |
-| `DangerZone` | up to 15 |
 | `Custom` | however many icons your addon has |
 
 An 18-entry Competitive rank ladder ships at `resources/examples/ranks-competitive.jsonc`. `Ranks_EloPoints` ships a 10-band one at `resources/examples/ranks-elo.jsonc`.

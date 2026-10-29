@@ -32,7 +32,7 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
       "MinPoints": 0,
       "StartPoints": 0,
       "WarmupPoints": false,
-      "PointsForBots": false,
+      "BotsEnabled": false,
       "FfaMode": false
     },
     "Scoreboard": {
@@ -54,7 +54,6 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
       "LongDistanceUnits": 2000,
       "SecondsBetweenKills": 0,
       "KillstreakResetOnRoundEnd": true,
-      "ShowPlayerNames": false,
       "KillStreaksEnabled": true,
       "RoundEndSummary": false,
       "ShowPointMessages": true,
@@ -97,7 +96,7 @@ See [Database](Database).
 | `MinPoints` | int | `0` | Floor a player cannot fall below |
 | `StartPoints` | int | `0` | Points a new player starts with |
 | `WarmupPoints` | bool | `false` | Count warmup. `false` discards the whole death event, stats included |
-| `PointsForBots` | bool | `false` | Count bot kills and deaths. `false` discards the whole death event |
+| `BotsEnabled` | bool | `false` | Count bot kills and deaths. `false` discards the whole death event |
 | `FfaMode` | bool | `false` | Suppresses team-damage penalties |
 
 ---
@@ -106,10 +105,10 @@ See [Database](Database).
 
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
-| `RankMode` | string | `"Premier"` | `Off`, `Premier`, `Competitive`, `Wingman`, `DangerZone`, `Custom` |
+| `RankMode` | string | `"Premier"` | `Off`, `Premier`, `Competitive`, `Wingman`, `Custom` |
 | `ScoreSync` | bool | `false` | Mirror points into the scoreboard score column |
 | `Clantags` | bool | `true` | Write the tier's `Tag` into the clan tag |
-| `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive, Wingman and Danger Zone only |
+| `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive and Wingman only |
 | `CustomRankBase` | int | `0` | Icon number the lowest tier maps to. Custom only |
 | `CustomRankMax` | int | `18` | Rank ladder position past which tiers share one icon. Custom only |
 | `CustomRankMargin` | int | `0` | Subtracted from every mapped number. Custom only |
@@ -131,10 +130,9 @@ Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core 
 | `LongDistanceUnits` | int | `2000` | Distance that counts as `long_distance`. ~50 m |
 | `SecondsBetweenKills` | int | `0` | Killstreak window. `0` = no time limit |
 | `KillstreakResetOnRoundEnd` | bool | `true` | Clear streaks at round end |
-| `ShowPlayerNames` | bool | `false` | Name the counterparty in point messages |
 | `KillStreaksEnabled` | bool | `true` | Award killstreak tiers |
 | `RoundEndSummary` | bool | `false` | One message per round instead of one per action |
-| `ShowPointMessages` | bool | `true` | Server default for point messages. `!togglepointmsg` overrides per player |
+| `ShowPointMessages` | bool | `true` | Server default for point messages. Each player can override it under **Settings** in the `!rank` menu. |
 | `ShowRankChangeMessages` | bool | `true` | Announce promotions and demotions |
 
 ---

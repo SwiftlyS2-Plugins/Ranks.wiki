@@ -16,7 +16,6 @@ Core also writes the scoreboard's wins column from the player's `match_wins`. CS
 | `Premier` *(default)* | The point total as a CS Rating | — | — |
 | `Competitive` | The 18 skill-group icons | Tier's `SkillGroup` + offset | 18 |
 | `Wingman` | The Wingman icons | Tier's `SkillGroup` + offset | 18 |
-| `DangerZone` | The Danger Zone icons | Tier's `SkillGroup` + offset | 15 |
 | `Custom` | A replacement icon set | Rank ladder position via `CustomRank*` | `CustomRankMax` |
 
 `Premier` renders the point total itself, so it suits a coarse rank ladder. The icon modes replace the number with one of a fixed set, so they want a rank ladder with one tier per icon — 18 for Competitive and Wingman.

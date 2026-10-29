@@ -14,6 +14,8 @@ A player on 85 000 points with prestige 2 opening at 80 000 sees `5 000` on the 
 |---------|---------|------------|-------------|
 | `!prestige` | `!myprestige` | None | Your prestige level and points to the next one |
 
+Also listed as **Prestige** under `!rank` → Statistics — the command is a shortcut to the same menu. See [Menus](Menus).
+
 ---
 
 ## Configuration
@@ -44,7 +46,7 @@ A player on 85 000 points with prestige 2 opening at 80 000 sees `5 000` on the 
 | `Levels` | array | 5 levels | The prestige steps |
 | `Levels[].Level` | int | — | The number shown. Must be above zero |
 | `Levels[].MinimumPoints` | int | — | Stored points this level opens at, **and** the amount deducted |
-| `Levels[].RankMode` | string | `""` | `Premier`, `Competitive`, `Wingman`, `DangerZone` or `Custom`. Empty keeps core's mode |
+| `Levels[].RankMode` | string | `""` | `Premier`, `Competitive`, `Wingman` or `Custom`. Empty keeps core's mode |
 | `DetailedLogging` | bool | `false` | Narrates expected flow |
 
 `MinimumPoints` is both the threshold and the deduction — that is what makes the visible rank ladder restart. Size the first step near your rank ladder's top tier.
@@ -62,8 +64,7 @@ Thresholds must be unique and positive; duplicates are dropped at load. Changing
       { "Level": 1, "MinimumPoints": 40000,  "RankMode": "" },
       { "Level": 2, "MinimumPoints": 80000,  "RankMode": "Competitive" },
       { "Level": 3, "MinimumPoints": 120000, "RankMode": "Wingman" },
-      { "Level": 4, "MinimumPoints": 160000, "RankMode": "DangerZone" },
-      { "Level": 5, "MinimumPoints": 200000, "RankMode": "Custom" }
+      { "Level": 4, "MinimumPoints": 160000, "RankMode": "Custom" }
     ]
   }
 }

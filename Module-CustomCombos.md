@@ -12,6 +12,8 @@ Core prices single attributes. This module prices combinations of them.
 |---------|---------|------------|-------------|
 | `!combos` | `!mycombos` | None | The combos you have landed, highest first |
 
+Also listed as **Combos** under `!rank` → Statistics — the command is a shortcut to the same menu. See [Menus](Menus).
+
 ---
 
 ## Configuration
@@ -107,11 +109,11 @@ An unknown attribute is reported at load with the combo named, and skipped.
 
 ## Matching
 
-Core hands this module the kill's attributes before awarding anything, and awards the claim through its own pipeline — so combos get core's gates, the VIP multiplier, rounding, the `!togglepointmsg` preference and round-end batching.
+Core hands this module the kill's attributes before awarding anything, and awards the claim through its own pipeline — so combos get core's gates, the VIP multiplier, rounding, the per-player XP-messages preference and round-end batching.
 
 Rules are tried most-specific first; the first whose `Count` is satisfied wins. Only one combo pays per kill: given `[headshot, noscope] = 10` and `[headshot, noscope, penetrated] = 25`, a no-scope wallbang headshot pays 25, not 35. Ties go to config order.
 
-A combo is counted whenever it matches, including when a gate refuses the points. The exceptions are the gates that drop the death event itself — with core's `PointsForBots` or `WarmupPoints` off, those kills never reach this module.
+A combo is counted whenever it matches, including when a gate refuses the points. The exceptions are the gates that drop the death event itself — with core's `BotsEnabled` or `WarmupPoints` off, those kills never reach this module.
 
 ---
 

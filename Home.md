@@ -19,6 +19,7 @@
 | **[Features](Features)** | What the plugin does, and what it deliberately does not |
 | **[Installation](Installation)** | Install core, pick a database, first boot |
 | **[Commands](Commands)** | Player and admin commands |
+| **[Menus](Menus)** | The one menu tree, and what each category holds |
 | **[Configuration](Configuration)** | Every setting in `config.jsonc` |
 
 ## 🎯 Tuning Rank Progression
@@ -27,7 +28,7 @@
 |-------|-------------|
 | **[Points and Events](Points-And-Events)** | All 44 priced events, multipliers and gates |
 | **[Rank Ladder](Rank-Ladder)** | Tiers, thresholds, and when re-tuning is safe |
-| **[Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons)** | Premier, Competitive, Wingman, Danger Zone — and custom skill-group icon sets |
+| **[Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons)** | Premier, Competitive, Wingman — and custom skill-group icon sets |
 | **[Database](Database)** | Connections, prefixes, tables, purging and maintenance |
 
 ## 🧩 Modules

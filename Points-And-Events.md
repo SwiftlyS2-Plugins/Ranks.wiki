@@ -111,7 +111,7 @@ Four settings in [`config.jsonc`](Configuration#rank) decide whether an award ha
 | `Rank.MinPlayers` | Suppresses the award. The kill is still counted |
 | `Rank.FfaMode` | Suppresses team-damage penalties. Kills still counted |
 | `Rank.WarmupPoints` | `false` discards the whole death event — no stats, no killstreak, no module claim |
-| `Rank.PointsForBots` | `false` discards the whole death event, same as above |
+| `Rank.BotsEnabled` | `false` discards the whole death event, same as above |
 
 Round, match and bomb counters come from other events and are unaffected.
 
@@ -134,9 +134,8 @@ A VIP landing an evenly-matched long-range knife headshot at the defaults: `2 + 
 |---------|--------|
 | `Points.ShowPointMessages` | Server default |
 | `Points.RoundEndSummary` | One message per round instead of one per action |
-| `Points.ShowPlayerNames` | Name the counterparty |
 | `Points.ShowRankChangeMessages` | Announce promotions and demotions |
-| `!togglepointmsg` | Per-player override of the server default |
+| **Settings** → XP messages | Per-player override of the server default |
 
 ---
 

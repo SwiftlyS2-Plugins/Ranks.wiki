@@ -6,15 +6,23 @@ Names, aliases and permissions live in `commands.jsonc`. An empty `Command` remo
 
 ## Player commands
 
-| Command | Aliases | Description |
-|---------|---------|-------------|
-| `!rank` | `!myrank` | Your points, rank and position |
+Every one opens a branch of the **Ranks menu** — they are shortcuts, not separate
+screens. See [Menus](Menus) for the tree.
+
+| Command | Aliases | Opens |
+|---------|---------|-------|
+| `!rank` | `!myrank` | The root menu |
 | `!ranks` | `!ranklist` | The configured rank ladder |
 | `!top` | `!ranktop` | Leaderboard |
-| `!stats` | `!mystats` | Your kills, deaths, assists and objectives |
-| `!settings` | `!options` | Your preferences |
-| `!resetmyrank` | — | Reset your own points |
-| `!togglepointmsg` | — | Toggle point messages for yourself |
+| `!stats` | `!mystats` | Statistics |
+| `!resetmyrank` | — | Reset your own points (two-step confirmation) |
+
+**Preferences and help have no command.** Both are categories on the root menu:
+`!rank` → Settings, `!rank` → Help. `!settings` and `!togglepointmsg` were
+removed — the point-message toggle is a row under Settings.
+
+`!resetmyrank` keeps its command because it also works from the server console,
+where there is no menu.
 
 ## Admin commands
 
@@ -39,9 +47,7 @@ All require the `ranks.admin` permission.
       "ranks":           { "Command": "ranks",           "Aliases": [ "ranklist" ], "Permission": "" },
       "top":             { "Command": "top",             "Aliases": [ "ranktop" ],  "Permission": "" },
       "stats":           { "Command": "stats",           "Aliases": [ "mystats" ],  "Permission": "" },
-      "settings":        { "Command": "settings",        "Aliases": [ "options" ],  "Permission": "" },
       "resetmyrank":     { "Command": "resetmyrank",     "Aliases": [],             "Permission": "" },
-      "togglepointmsg":  { "Command": "togglepointmsg",  "Aliases": [],             "Permission": "" },
       "setpoints":       { "Command": "setpoints",       "Aliases": [],             "Permission": "ranks.admin" },
       "givepoints":      { "Command": "givepoints",      "Aliases": [],             "Permission": "ranks.admin" },
       "removepoints":    { "Command": "removepoints",    "Aliases": [],             "Permission": "ranks.admin" },
