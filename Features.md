@@ -5,6 +5,7 @@
 | Points and ranks | A configurable rank ladder, priced per event, with VIP and dynamic multipliers — [Points and Events](Points-And-Events), [Rank Ladder](Rank-Ladder) |
 | Gameplay stats | Kills, deaths, assists, round and match results, bomb plants and defuses |
 | Native scoreboard ranks | Premier, Competitive, Wingman, or a Custom icon set, plus rank clan tags — [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons) |
+| Everyone's rank visible | The reveal CS2 sends once per map, re-sent on round start, on join and on rank change — [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons#revealing-everyones-rank) |
 | Databases | MySQL, MariaDB, PostgreSQL or SQLite. One connection, shared with every module — [Database](Database) |
 | Module API | Other plugins read ranks, react to changes, and own tables core migrates for them — [API Reference](API-Reference) |
 | Live config reload | Changes apply on save. Table affixes and command names are restart-only |

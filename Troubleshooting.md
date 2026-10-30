@@ -48,12 +48,14 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 
 | Problem | Cause | Solution |
 |---------|-------|----------|
-| No icon, but clan tags work | `FollowCS2ServerGuidelines` is `true` | Set it `false` in SwiftlyS2's core config |
+| No icon, but clan tags work | `FollowCS2ServerGuidelines` is `true` | Set it `false` in SwiftlyS2's core config. Leaving it on also floods the console, since core re-asserts the icon every tick |
 | No icon at all | `Scoreboard.RankMode` is `Off` | Pick a mode |
 | Icons are all the same | Every tier shares a `SkillGroup` | Spread them across the range |
 | Icons wrong in Competitive/Wingman | `SkillGroup` out of range, or an offset | Competitive and Wingman clamp to 18 |
 | Custom mode shows nothing | The addon is not downloaded by clients, or the base number is wrong | See [Custom mode](Scoreboard-And-Rank-Icons#custom-mode) |
 | Custom mode: top tiers share one icon | `CustomRankMax` is below your tier count | It is a rank ladder position; raise it |
+| Only your own icon is visible | Every `Scoreboard.Reveal` trigger is off | Turn at least `OnRoundStart` back on |
+| Icons blank for a joining player | `Scoreboard.Reveal.JoinDelaySeconds` is too low for their connection | Raise it to `3`–`5` |
 | No clan tag | `Scoreboard.Clantags` is `false` | Enable it |
 | The tag flickers | Another plugin is writing `Clan` | That plugin must use the display overlay |
 | Scoreboard differs from `!rank` | A display module such as prestige is active | Working as designed |

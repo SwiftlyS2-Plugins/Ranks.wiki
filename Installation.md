@@ -4,7 +4,7 @@
 
 - SwiftlyS2
 - A connection in SwiftlyS2's `configs/database.jsonc` — MySQL, MariaDB, PostgreSQL or SQLite
-- `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings), if you want rank icons on the scoreboard
+- `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings), if you want rank icons on the scoreboard. Set `Scoreboard.RankMode` to `0` instead of leaving the flag on — core re-asserts the icon every tick, so with the flag on each one throws
 
 ---
 

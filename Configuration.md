@@ -115,6 +115,17 @@ See [Database](Database).
 
 Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
 
+### Scoreboard.Reveal
+
+Makes every player's rank icon visible to everyone, not just their own and their friends'. See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons#revealing-everyones-rank).
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `OnRoundStart` | bool | `true` | Re-broadcast at the start of every round |
+| `OnPlayerJoin` | bool | `true` | Send to a player as they join |
+| `OnRankChange` | bool | `true` | Re-broadcast when a player's rank changes |
+| `JoinDelaySeconds` | float | `2.0` | Seconds to wait before sending to a joining player. Clamped `0`–`30` |
+
 ---
 
 ## Points

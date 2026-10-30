@@ -2,9 +2,28 @@
 
 Core writes the player's rank into CS2's own scoreboard fields rather than drawing a HUD. Set `Scoreboard.RankMode` in [`config.jsonc`](Configuration#scoreboard).
 
-Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). The fields are protected schema fields; with the flag on the write throws, core logs a warning, and icons never appear while clan tags and score sync keep working.
+Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). The fields are protected schema fields; with the flag on every write throws, so icons never appear and the console fills with exceptions while clan tags and score sync keep working.
 
 Core also writes the scoreboard's wins column from the player's `match_wins`. CS2 derives the icon partly from that value, so leaving it alone makes every player show the same rank.
+
+---
+
+## Revealing everyone's rank
+
+A CS2 client renders only its own rank icon and its friends'. Core broadcasts `ServerRankRevealAll` so every player sees everyone's — CS2 sends that message once per map, which leaves anyone who connects later, or whose client drops it, looking at blank icons for the rest of the map.
+
+There is no matching "hide" message, so re-sending is always safe and the only question is *when*. `Scoreboard.Reveal` holds the triggers, all on by default:
+
+| Setting | Type | Default | Description |
+|---------|------|---------|-------------|
+| `OnRoundStart` | bool | `true` | Re-broadcast at the start of every round |
+| `OnPlayerJoin` | bool | `true` | Send to a player as they join |
+| `OnRankChange` | bool | `true` | Re-broadcast when a player's rank changes |
+| `JoinDelaySeconds` | float | `2.0` | Seconds to wait before sending to a joining player (clamped `0`–`30`) |
+
+Round start rather than freeze end: the scoreboard is already open during the freeze, so revealing afterwards makes the icons visibly pop in for anyone looking at it.
+
+This replaces the standalone `Ranks_RevealAllRanks` plugin. Remove it — two plugins sending the same message gains nothing.
 
 ---
 
