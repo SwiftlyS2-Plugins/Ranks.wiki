@@ -139,10 +139,11 @@ public interface ICustomCombosApi
     Task<IReadOnlyList<ComboStatRow>> GetCombosAsync(ulong steamId);
     Task<ComboStatRow?> GetComboAsync(ulong steamId, string comboKey);
     IReadOnlyList<string> ConfiguredCombos { get; }
+    string GetComboName(string comboKey);
 }
 ```
 
-Both async methods include the unflushed session counts. `ConfiguredCombos` reads the loaded rule set, so it lists combos nobody has landed yet. Combo keys are operator-defined, so the set is server-specific.
+Both async methods include the unflushed session counts. `ConfiguredCombos` reads the loaded rule set, so it lists combos nobody has landed yet. `GetComboName` is the name `!combos` shows — the `combo.<key>` translation with chat colour tokens stripped, or the bare key when there is none. Combo keys are operator-defined, so the set is server-specific.
 
 ---
 

@@ -30,10 +30,23 @@ All require the `ranks.admin` permission.
 
 | Command | Description |
 |---------|-------------|
-| `!setpoints` | Set a player's points to an absolute value |
-| `!givepoints` | Add points to a player |
-| `!removepoints` | Subtract points from a player |
-| `!resetrank` | Reset a player's points |
+| `!setpoints <target> <amount>` | Set a player's points to an absolute value |
+| `!givepoints <target> <amount>` | Add points to a player |
+| `!removepoints <target> <amount>` | Subtract points from a player |
+| `!resetrank <target>` | Reset a player's points |
+
+`<target>` is one of:
+
+| Form | Example |
+|------|---------|
+| Name, or part of one | `!givepoints pauli 500` |
+| SteamID64, `STEAM_X:Y:Z` or `[U:1:N]` | `!givepoints 76561198000000000 500` |
+| The id `status` lists, with or without `#` | `!givepoints 3 500` |
+| `@me`, `@all`, `@t`, `@ct`, `@spec`, `@alive`, `@dead` or `@aim` | `!givepoints @ct 500` |
+
+A name, SteamID or id must match exactly one connected player. An exact name wins over a
+partial one; a partial name matching several players changes nothing — type more of it.
+Names with spaces work with or without quotes.
 
 ---
 
@@ -66,9 +79,10 @@ All require the `ranks.admin` permission.
 | Rename | Set `Command` to the new name |
 | Remove | Set `Command` to `""` |
 | Add an alias | Append to `Aliases` |
+| Replace or remove an alias | Edit `Aliases`; the list in the file is the whole list, and `[]` leaves none |
 | Change permission | Set `Permission`, or `""` for everyone |
 
-The configuration binder appends file entries onto the model defaults, so a default alias cannot be removed by deleting its line — override the whole `Aliases` list instead.
+A command missing from `All` keeps its shipped name, aliases and permission.
 
 ---
 

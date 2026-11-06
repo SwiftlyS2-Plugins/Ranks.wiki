@@ -40,10 +40,17 @@ public sealed record RanksPlayerSnapshot(
     long RoundWins, long RoundLosses,
     long MatchWins, long MatchLosses,
     long BombsPlanted, long BombsDefused,
-    DateTime FirstSeen, DateTime LastSeen);
+    DateTime FirstSeen, DateTime LastSeen)
+{
+    public long Headshots { get; init; }
+    public long Hits { get; init; }
+    public long Misses { get; init; }
+}
 ```
 
-Carries no leaderboard position — that needs a query, through `GetPositionAsync`.
+Carries no leaderboard position — that needs a query, through `GetPositionAsync`. Accuracy is `Hits / (Hits + Misses)`: one shotgun blast can land several hits, so there is no shot total.
+
+`GetSnapshot` answers only for a loaded player; [`LoadSnapshotAsync`](#display-data) also reads one who is offline.
 
 ---
 
@@ -268,3 +275,27 @@ Session-scoped and never persisted. Re-apply from `PlayerDataLoaded` to survive 
 | `Task<int> SaveAllAsync()` | Returns records committed. Coalesces with an in-flight pass |
 
 Core already saves on its interval, on disconnect, on map change and at round end.
+
+---
+
+## Display data
+
+Read-only figures for a plugin that draws Ranks' pages itself, such as a custom menu renderer, so what it shows matches core's menus and the scoreboard.
+
+| Member | Description |
+|--------|-------------|
+| `IReadOnlyList<RanksTier> GetLadder()` | The rank ladder, lowest tier first. A fresh list per call, so it tracks live reloads |
+| `RanksRankIcon GetRankIcon(int points)` | What the scoreboard draws for a point total in the configured `Scoreboard.RankMode` |
+| `Task<RanksPlayerSnapshot?> LoadSnapshotAsync(ulong steamId)` | Any player's snapshot, connected or not. Null when the player has never been seen or the read fails |
+
+```csharp
+public sealed record RanksTier(int Index, string Name, string Tag, int Points, string Hex);
+
+public sealed record RanksRankIcon(string Mode, int Value);
+```
+
+`Index` is 0-based, the same index as `RanksPlayerSnapshot.RankIndex`. `Points` is the tier's threshold and `Hex` its menu colour, both from `ranks.jsonc`.
+
+`Mode` is one of `RanksDisplayModes`. `Value` is what core writes to the scoreboard: the point total in `Premier`, the icon index in `Competitive`, `Wingman` and `Custom`, and `0` when `Off`. It comes from the scoreboard's own calculation, but for a number rather than a player, so a display override does not apply.
+
+`LoadSnapshotAsync` returns the resident record when the player is loaded, since the stored row lags anything earned after the last save. Otherwise it reads the database, and the task completes off the game thread.

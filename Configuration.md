@@ -153,7 +153,7 @@ Makes every player's rank icon visible to everyone, not just their own and their
 | Setting | Type | Default | Description |
 |---------|------|---------|-------------|
 | `Multiplier` | double | `1.25` | Applied to core's awards for flag holders |
-| `Flags` | string[] | `["@ranks/vip"]` | Holding any one grants VIP |
+| `Flags` | string[] | `["@ranks/vip"]` | Holding any one grants VIP. The list in the file replaces the default; `[]` grants VIP to nobody |
 
 ---
 

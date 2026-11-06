@@ -35,7 +35,7 @@ These are CS2's Premier bands.
 | `Name` | Display name, shown in `!rank` and chat |
 | `Tag` | Clan tag, when `Scoreboard.Clantags` is on |
 | `Color` | Named chat colour for the rank name |
-| `Hex` | Hex colour |
+| `Hex` | Menu colour, exposed to other plugins through the API's `GetLadder`. Core's own menus do not use it |
 | `Points` | Threshold. A player at or above it holds this tier |
 | `SkillGroup` | Engine icon index. Read by `Competitive` and `Wingman` only |
 

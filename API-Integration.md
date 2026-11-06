@@ -274,7 +274,7 @@ _reload = ChangeToken.OnChange(Core.Configuration.Manager.GetReloadToken, () =>
 
 The third argument to `InitializeJsonWithModel` inserts keys missing from an existing file. `GetConfigPath` is required — `AddJsonFile` resolves relative to the process working directory.
 
-The binder appends file entries onto model defaults for list-shaped settings, so a default entry cannot be removed by deleting its line. Command names are restart-only.
+The binder appends a file's array onto a non-empty list default, so `Get<MyConfig>()` turns `["b"]` over a default of `["a"]` into `["a", "b"]`. For a list the operator must be able to replace, bind onto an empty list and fall back to the default only when the file lacks the key; Ranks does this for `Aliases` and `Vip.Flags`. Command names are restart-only.
 
 ---
 

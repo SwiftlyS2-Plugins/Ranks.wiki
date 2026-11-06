@@ -80,7 +80,7 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 |---------|-------|----------|
 | A command does nothing | Another plugin registered the same name | Rename it in `commands.jsonc` |
 | An admin command is refused | Missing `ranks.admin` | Grant the permission, or change it |
-| A removed alias still works | The binder appends file entries onto model defaults | Override the whole `Aliases` list |
+| A removed alias still works | Ranks before 1.0.5, or a module before its fix (WeaponStats 1.0.2, CustomCombos 1.0.2, Prestige 1.0.1) | Update it, then restart |
 | A renamed command did not take effect | Command names are restart-only | Restart |
 | A module's command is missing | The module is idle | Check the startup log |
 

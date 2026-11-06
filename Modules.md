@@ -46,6 +46,7 @@ Core does not police the absolute rule. Two absolute modules overwrite each othe
 Through [`IRanksApi`](API-Reference) a module can:
 
 - read points, stats, the resolved rank and the leaderboard
+- read the ladder, the rank icon the scoreboard draws for any point total, and an offline player's record
 - write points through `AddPoints` / `SetPoints`
 - react to point changes, rank changes, player load and save, purges and maintenance
 - veto or amend an award through `PointsChanging`

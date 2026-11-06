@@ -80,7 +80,25 @@ On player load and after every points change, the module resolves the highest le
 
 Below the first threshold the overlay is cleared. Overlays are session-scoped and vanish on disconnect and unload. Config reloads re-resolve everyone present.
 
-The module publishes no API.
+---
+
+## API
+
+Publishes `Ranks.Prestige.Api.v1`. `Ranks_Prestige.Contract.dll` ships in this module's release zip twice — under `resources/exports/`, the copy every other plugin binds to, and beside `Ranks_Prestige.dll`, so the module still loads when it is installed on an already-running server. Reference it with `Private="false"`.
+
+```csharp
+public interface IPrestigeApi
+{
+    const string InterfaceKey = "Ranks.Prestige.Api.v1";
+
+    bool IsEnabled { get; }
+    PrestigeProgress? GetProgress(ulong steamId);
+}
+
+public sealed record PrestigeProgress(int Level, int Points, int? NextLevelPoints);
+```
+
+`GetProgress` is what `!prestige` shows: `Level` is `0` below the first threshold, `Points` is the real total, and `NextLevelPoints` is the next level's `MinimumPoints`, or `null` at the top. It reads core's resident record, so it answers only for a loaded player, and returns `null` while `Enabled` is `false` or Ranks is absent.
 
 ---
 
