@@ -1,6 +1,6 @@
 # Ranks_CustomCombos
 
-Operator-defined kill combinations. **Kind: additive** by default; a matched combo pays on top of core's kill award. Table: `ranks_combos`.
+Operator-defined kill combinations. **Kind: additive** by default; a matched combo pays on top of core's kill award. Tables: `ranks_combos` (all time), `ranks_combos_period` (per season). Requires Ranks 1.1.0 or newer.
 
 Core prices single attributes. This module prices combinations of them.
 
@@ -12,7 +12,7 @@ Core prices single attributes. This module prices combinations of them.
 |---------|---------|------------|-------------|
 | `!combos` | `!mycombos` | None | The combos you have landed, highest first |
 
-Also listed as **Combos** under `!rank` → Statistics — the command is a shortcut to the same menu. See [Menus](Menus).
+Also listed as **Combos** under `!rank` → Statistics — the command is a shortcut to the same menu. With [seasons](Database#seasons) on, it opens this season's combos — see [Seasons](#seasons). See [Menus](Menus).
 
 ---
 
@@ -127,6 +127,33 @@ Do not enable `SuppressCoreAwards` alongside an absolute rating module.
 
 ---
 
+## Seasons
+
+The module has no season setting of its own: it follows core's [`Database.VirtualPurgeDays`](Database#seasons). With seasons on, every combo is added to its lifetime total in `ranks_combos`, as always, and to its season's total in `ranks_combos_period`. Counts still waiting to be written when a season ends are filed under the season they were landed in.
+
+| Screen | Seasons off | Seasons on |
+|--------|-------------|------------|
+| `!combos` | Lifetime counts | This season's counts, under an **All time** row and a **Previous seasons** row |
+| **All time** | — | Lifetime counts |
+| **Previous seasons** | — | Pick a finished season to see its counts |
+
+Counts are kept per season only from the moment seasons are switched on, and from 1.1.0 on. Everything earlier is in **All time**, so **Before seasons** lists no combos.
+
+With seasons off nothing is written to `ranks_combos_period`, and `!combos` shows the lifetime list it always did.
+
+### Resets and purges
+
+| Ranks action | Combo counts |
+|--------------|--------------|
+| `!resetrank`, `!resetmyrank`, **Settings → Reset my rank**, seasons off | All of the player's counts are deleted |
+| The same, seasons on | This season's counts are deleted and taken off the lifetime total. Earlier seasons stay |
+| [`Database.PurgeDays`](Database#purging) purge | All of the player's rows, lifetime and per season, are deleted |
+| Server start | Rows of players Ranks no longer has — left by a purge while this module was not loaded — are deleted |
+
+On a host that does not allow schema changes, create `ranks_combos_period` by hand before upgrading: `ranks_combos`'s columns plus `period BIGINT NOT NULL`, primary key `(steam_id, combo_key, period)`, with your table prefix and suffix.
+
+---
+
 ## API
 
 Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's release zip twice — under `resources/exports/`, the copy every other plugin binds to, and beside `Ranks_CustomCombos.dll`, so the module still loads when it is installed on an already-running server. Reference it with `Private="false"`.
@@ -135,15 +162,18 @@ Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships i
 public interface ICustomCombosApi
 {
     const string InterfaceKey = "Ranks.CustomCombos.Api.v1";
+    const long AllTime = -1;
 
     Task<IReadOnlyList<ComboStatRow>> GetCombosAsync(ulong steamId);
+    Task<IReadOnlyList<ComboStatRow>> GetCombosAsync(ulong steamId, long period);
     Task<ComboStatRow?> GetComboAsync(ulong steamId, string comboKey);
+    Task<ComboStatRow?> GetComboAsync(ulong steamId, string comboKey, long period);
     IReadOnlyList<string> ConfiguredCombos { get; }
     string GetComboName(string comboKey);
 }
 ```
 
-Both async methods include the unflushed session counts. `ConfiguredCombos` reads the loaded rule set, so it lists combos nobody has landed yet. `GetComboName` is the name `!combos` shows — the `combo.<key>` translation with chat colour tokens stripped, or the bare key when there is none. Combo keys are operator-defined, so the set is server-specific.
+The async methods include the unflushed session counts. The overloads without a period read lifetime counts, as in 1.0, and so does `AllTime`. Any other `period` is a season id from core — `IRanksApi.CurrentPeriod` or an entry of `GetPeriodsAsync()` — and unflushed counts join only a read of the current season. `ConfiguredCombos` reads the loaded rule set, so it lists combos nobody has landed yet. `GetComboName` is the name `!combos` shows — the `combo.<key>` translation with chat colour tokens stripped, or the bare key when there is none. Combo keys are operator-defined, so the set is server-specific.
 
 ---
 
@@ -157,3 +187,5 @@ Both async methods include the unflushed session counts. `ConfiguredCombos` read
 | Chat shows `noscope_hs` instead of words | No `combo.noscope_hs` translation | Add it to `resources/translations/en.jsonc` |
 | A combo never fires | A more specific combo is winning | Check for an overlapping combo with more attributes |
 | Points look doubled | Additive mode is intended | Enable `SuppressCoreAwards` to replace instead |
+| **Before seasons** lists no combos | Counts are kept per season only from when seasons were switched on | Expected — they are in **All time** |
+| No combo is recorded at all once seasons are on | `ranks_combos_period` is missing, and every write needs it with seasons on | Check the startup log for the migration error, then create the table — see [Seasons](#seasons) |

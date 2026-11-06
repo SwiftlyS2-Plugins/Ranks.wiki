@@ -2,7 +2,9 @@
 
 Per-weapon and per-hitbox statistics. **Kind: data** — awards no points and does not affect ranks.
 
-Tables: `ranks_weapon_stats`, `ranks_hit_stats`, `ranks_weapon_hit_stats`, on core's connection.
+Requires Ranks 1.1.0 for seasons and resets. With an older Ranks it works as 1.0.2 did — all time only — and says so once in the log.
+
+Tables: `ranks_weapon_stats`, `ranks_hit_stats`, `ranks_weapon_hit_stats` (all time), plus `ranks_weapon_stats_period`, `ranks_hit_stats_period`, `ranks_weapon_hit_stats_period` (per season), on core's connection. Version 1.1.0 creates the three per-season tables on its first start.
 
 | Per weapon | Per hitgroup |
 |------------|--------------|
@@ -23,6 +25,31 @@ This module adds **two** rows under `!rank` → Statistics: **Weapon stats** (wh
 every gun. Selecting a weapon in the first opens that gun's own hitbox breakdown.
 Hitgroup totals have no command of their own — the menu rows are the only way to
 see them in game, alongside the API. See [Menus](Menus).
+
+With core's seasons on (`Database.VirtualPurgeDays` above zero), both rows — and
+`!weaponstats` — open on **This season**, **All time** and **Previous seasons**
+first. With seasons off they open their lists directly, as they always did.
+
+---
+
+## Seasons
+
+The module has no season setting of its own; it follows core's `Database.VirtualPurgeDays`. While seasons are on, every write lands twice in one transaction: in the all-time tables exactly as before, and in the per-season tables under the season it was earned in. When a season ends, everything not yet written is flushed into the season that ended. While seasons are off nothing is written per season.
+
+The all-time tables keep their meaning — lifetime totals — whether or not seasons are on.
+
+Per-season figures start once 1.1.0 is installed with seasons on. Seasons that closed before that, and **Before seasons**, open empty in these menus; those figures are under **All time**.
+
+## Resets and purges
+
+`!resetrank`, `!resetmyrank` and the reset in core's Settings menu clear weapon statistics too:
+
+| Seasons | What a reset clears |
+|---------|---------------------|
+| Off | Every all-time row the player has |
+| On | This season's rows, after taking them off the all-time totals. Past seasons stay, as they do in core |
+
+A purge removes everything the player has — all time and every season. A purge that happened while the module was not loaded is caught up on the next server start, in all six tables.
 
 ---
 
@@ -91,15 +118,23 @@ Publishes `Ranks.WeaponStats.Api.v1`. `Ranks_WeaponStats.Contract.dll` ships in 
 public interface IWeaponStatsApi
 {
     const string InterfaceKey = "Ranks.WeaponStats.Api.v1";
+    const long AllTime = -1;
 
     Task<IReadOnlyList<WeaponStatRow>> GetWeaponsAsync(ulong steamId);
     Task<IReadOnlyList<HitGroupStatRow>> GetHitGroupsAsync(ulong steamId);
     Task<IReadOnlyList<WeaponHitGroupStatRow>> GetWeaponHitGroupsAsync(ulong steamId);
     Task<WeaponStatRow?> GetWeaponAsync(ulong steamId, string weapon);
+
+    Task<IReadOnlyList<WeaponStatRow>> GetWeaponsAsync(ulong steamId, long period);
+    Task<IReadOnlyList<HitGroupStatRow>> GetHitGroupsAsync(ulong steamId, long period);
+    Task<IReadOnlyList<WeaponHitGroupStatRow>> GetWeaponHitGroupsAsync(ulong steamId, long period);
+    Task<WeaponStatRow?> GetWeaponAsync(ulong steamId, string weapon, long period);
 }
 ```
 
-`Weapon` is the entity designer name (`weapon_ak47`); `GetWeaponAsync` normalises either spelling. `Misses` counts trigger pulls that damaged nobody, not `Shots - Hits`. `HitGroup` is the raw engine value — `0` through `11` with a hole at `9`; only landed hits appear, since a miss has no hitgroup. `GetWeaponHitGroupsAsync` is the same distribution split by weapon; summed over weapons it reproduces `GetHitGroupsAsync` exactly. All three async methods include the unflushed session delta.
+`Weapon` is the entity designer name (`weapon_ak47`); `GetWeaponAsync` normalises either spelling. `Misses` counts trigger pulls that damaged nobody, not `Shots - Hits`. `HitGroup` is the raw engine value — `0` through `11` with a hole at `9`; only landed hits appear, since a miss has no hitgroup. `GetWeaponHitGroupsAsync` is the same distribution split by weapon; summed over weapons it reproduces `GetHitGroupsAsync` exactly.
+
+The overloads without `period` return all-time totals, as they always did, including the unflushed session delta. A `period` is one of core's period ids (`IRanksApi.CurrentPeriod`, `GetPeriodsAsync()`), or `IWeaponStatsApi.AllTime`. A season includes the unflushed session delta only while it is core's current season.
 
 ---
 
@@ -113,3 +148,5 @@ public interface IWeaponStatsApi
 | `!weaponstats` disagrees with `!stats` | Bot switches differ from core's, or warmup is enabled | Match the bot switches; warmup cannot be reconciled |
 | Stats lost after a crash | Flush interval too long | Lower `Database.FlushIntervalSeconds` |
 | No tables created | Core could not reach the database | Check core's connection name |
+| A past season shows no weapon stats | It closed before 1.1.0 was installed, or it is **Before seasons** | Expected; those figures are under **All time** |
+| Log: "this Ranks version has no seasons" | Ranks is older than 1.1.0 | Update Ranks; until then stats are all time only and resets do not clear them |

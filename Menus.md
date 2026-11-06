@@ -12,7 +12,9 @@ Ranks                      !rank
 ├─ My rank                   rank, points, progress bar
 │  └─ Show all ranks         the configured ladder          !ranks
 ├─ Statistics                                               !stats
-│  ├─ Main statistics        core's own counters
+│  ├─ Main statistics        core's own counters ("This season" when seasons are on)
+│  ├─ All-time statistics    every season added up          (seasons only)
+│  ├─ Previous seasons       pick a finished season          (seasons only)
 │  ├─ Weapon stats           Ranks_WeaponStats              !weaponstats
 │  │  └─ <weapon>            that gun's hitbox breakdown
 │  ├─ Overall Hit Stats      Ranks_WeaponStats
@@ -33,6 +35,25 @@ the same figures as **Overall Hit Stats**, narrowed to one gun.
 Rows under **Statistics** appear only when the module that owns them is
 installed. With no modules, Statistics holds Main statistics and a line saying
 so.
+
+### With seasons on
+
+When [`Database.VirtualPurgeDays`](Database#seasons) is set, **Leaderboard** opens
+a short screen instead of the list:
+
+```
+Leaderboard                                                 !top
+├─ Season ends 2026-12-02 00:00 UTC
+├─ This season               the current season's top list
+├─ All time                  every season added up
+└─ Previous seasons          pick a finished season, then its top list
+```
+
+The same screen appears, with a **Players** row in place of the three seasons,
+when a module adds its own board under Leaderboard. Weapon stats and Combos offer
+the same this-season, all-time and previous-season choices inside their own
+screens. Selecting a player on any board shows their statistics for that board's
+season.
 
 ---
 
@@ -66,7 +87,8 @@ Two rows, no command.
   `Points.ShowPointMessages` default. This replaced the old `!togglepointmsg`.
 - **Reset my rank** — opens its own confirmation screen rather than resetting on
   the row, because it is the only destructive action in the tree. `!resetmyrank`
-  still exists for the server console, where there is no menu.
+  still exists for the server console, where there is no menu. With seasons on it
+  resets the current season only.
 
 ---
 

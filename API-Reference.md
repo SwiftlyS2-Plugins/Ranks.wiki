@@ -45,6 +45,7 @@ public sealed record RanksPlayerSnapshot(
     public long Headshots { get; init; }
     public long Hits { get; init; }
     public long Misses { get; init; }
+    public long Period { get; init; }    // the season these figures belong to, or RanksPeriods.AllTime
 }
 ```
 
@@ -70,9 +71,9 @@ Stat keys keep the `core.` prefix that point-event keys dropped. `kill` is a poi
 
 | Member | Description |
 |--------|-------------|
-| `Task<IReadOnlyList<RanksLeaderboardEntry>> GetTopAsync(string statKey = "points", int limit = 10)` | Top N by any valid stat key |
-| `Task<int> GetPositionAsync(ulong steamId, string statKey = "points")` | 1-based position |
-| `Task<int> GetTotalRankedAsync()` | How many players are ranked |
+| `Task<IReadOnlyList<RanksLeaderboardEntry>> GetTopAsync(string statKey = "points", int limit = 10)` | Top N by any valid stat key, this season |
+| `Task<int> GetPositionAsync(ulong steamId, string statKey = "points")` | 1-based position this season. `0` when the player holds no figures this season |
+| `Task<int> GetTotalRankedAsync()` | How many players are ranked this season |
 
 ```csharp
 public sealed record RanksLeaderboardEntry(
@@ -80,7 +81,7 @@ public sealed record RanksLeaderboardEntry(
     long Value, string RankName, string RankTag);
 ```
 
-These hit the database. Do not call them from an event handler.
+These hit the database. Do not call them from an event handler. With seasons off there is only one season, so "this season" is everyone. Overloads for a past season or all time are under [Seasons](#seasons).
 
 ---
 
@@ -95,8 +96,10 @@ These hit the database. Do not call them from an event handler.
 | `PlayerDataSaved` | `Action<RanksPlayerSnapshot>` |
 | `PlayersPurged` | `Action<IReadOnlyList<ulong>>` |
 | `MaintenanceDue` | `Action` |
+| `PeriodChanged` | `Action<RanksPeriodChangedArgs>` |
+| `PlayerReset` | `Action<RanksPlayerResetArgs>` |
 
-`PlayersPurged` carries the deleted SteamIDs so a module can sweep its own tables in the same pass. `MaintenanceDue` is core's quiet window, raised after core's own maintenance completes.
+`PlayersPurged` carries the deleted SteamIDs so a module can sweep its own tables in the same pass. `MaintenanceDue` is core's quiet window, raised after core's own maintenance completes. `PeriodChanged` and `PlayerReset` are described under [Seasons](#seasons).
 
 ### `PointsChanging`
 
@@ -218,13 +221,14 @@ public sealed record RanksMenuEntry
 
 public static class RanksMenuSections
 {
-    public const string Statistics = "statistics";
-    public const string Settings   = "settings";
-    public const string Root       = "root";               // use sparingly
+    public const string Statistics  = "statistics";
+    public const string Settings    = "settings";
+    public const string Leaderboard = "leaderboard";       // Ranks 1.1.0+
+    public const string Root        = "root";              // use sparingly
 }
 ```
 
-Core calls `Build` when the player opens the parent and nests what it returns, so the module owns its own layout and paging. Returning `null` greys the row out.
+Core calls `Build` when the player opens the parent and nests what it returns, so the module owns its own layout and paging. Returning `null` greys the row out. A `Leaderboard` entry turns core's Leaderboard row into a screen listing core's board and every module's.
 
 | Rule | Why |
 |------|-----|
@@ -299,3 +303,40 @@ public sealed record RanksRankIcon(string Mode, int Value);
 `Mode` is one of `RanksDisplayModes`. `Value` is what core writes to the scoreboard: the point total in `Premier`, the icon index in `Competitive`, `Wingman` and `Custom`, and `0` when `Off`. It comes from the scoreboard's own calculation, but for a number rather than a player, so a display override does not apply.
 
 `LoadSnapshotAsync` returns the resident record when the player is loaded, since the stored row lags anything earned after the last save. Otherwise it reads the database, and the task completes off the game thread.
+
+---
+
+## Seasons
+
+Ranks 1.1.0+. Core's [virtual purge](Database#seasons): every `Database.VirtualPurgeDays` days a new season (a *period* in the API) starts and the old one is kept. A module never runs a clock of its own — it follows these.
+
+| Member | Description |
+|--------|-------------|
+| `long CurrentPeriod` | The season every write lands in now: the Unix time, in seconds, of its UTC start |
+| `bool ArePeriodsEnabled` | `Database.VirtualPurgeDays` is above zero |
+| `DateTime? CurrentPeriodEndsAt` | When the current season ends, in UTC. Null while seasons are off |
+| `Task<IReadOnlyList<long>> GetPeriodsAsync()` | Every season holding data, newest first, the current one included |
+| `Task<IReadOnlyList<RanksLeaderboardEntry>> GetTopAsync(string statKey, int limit, long period)` | One season's board, or all time |
+| `Task<int> GetPositionAsync(ulong steamId, string statKey, long period)` | A position in one season, or all time. `0` when the player holds no figures there |
+| `Task<RanksPlayerSnapshot?> LoadSnapshotAsync(ulong steamId, long period)` | A player's figures for one season, or all time |
+
+```csharp
+public static class RanksPeriods
+{
+    public const long Initial = 0;    // everything recorded before seasons were switched on
+    public const long AllTime = -1;   // pass as a period to sum every season
+    public static DateTime StartOf(long period);
+}
+
+public sealed record RanksPeriodChangedArgs(long OldPeriod, long NewPeriod);
+public sealed record RanksPlayerResetArgs(ulong SteamId);
+```
+
+All-time `points` is what a player would hold had no season ever reset them. While seasons are off, `CurrentPeriod` stays on the newest season the data holds — `0` on a server that never used them — so the existing members behave exactly as before.
+
+| Event | When | What a module does |
+|-------|------|--------------------|
+| `PeriodChanged` | After core has moved every resident player into the new season; `CurrentPeriod` already answers `NewPeriod` | Stamp counts it was still holding with `OldPeriod`. Drop any value it keeps per player, such as a rating, or its next write restores last season's figure over core's reset |
+| `PlayerReset` | After `!resetrank`, `!resetmyrank` or the Settings reset cleared the player's current season | Clear its own figures for that player's current season. Past seasons stay |
+
+Both are raised on the game thread. `RanksModuleBase` exposes them as `OnPeriodChanged` and `OnPlayerReset`.

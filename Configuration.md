@@ -24,6 +24,7 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
       "TableSuffix": "",
       "SaveIntervalSeconds": 300,
       "PurgeDays": 0,
+      "VirtualPurgeDays": 0,
       "MaintenanceIntervalHours": 0
     },
     "Rank": {
@@ -81,9 +82,10 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
 | `TableSuffix` | string | `""` | Appended to every table name. Restart-only |
 | `SaveIntervalSeconds` | int | `300` | Flush interval. Disconnect, map change and round end always flush |
 | `PurgeDays` | int | `0` | Delete players unseen for this many days. `0` disables |
+| `VirtualPurgeDays` | int | `0` | Start a new season every this many days: ranks and statistics restart at `Rank.StartPoints`, past seasons are kept. `0` disables. Same value on every server sharing the database |
 | `MaintenanceIntervalHours` | int | `0` | Maintenance pass interval. `0` disables |
 
-See [Database](Database).
+See [Database](Database#seasons).
 
 ---
 

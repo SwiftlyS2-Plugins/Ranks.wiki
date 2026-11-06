@@ -49,6 +49,7 @@ Through [`IRanksApi`](API-Reference) a module can:
 - read the ladder, the rank icon the scoreboard draws for any point total, and an offline player's record
 - write points through `AddPoints` / `SetPoints`
 - react to point changes, rank changes, player load and save, purges and maintenance
+- follow core's seasons: a module stores its figures per season and clears them when a player is reset — see [Seasons](API-Reference#seasons)
 - veto or amend an award through `PointsChanging`
 - claim a kill before core prices it, through the kill arbiter
 - override the scoreboard for one player without touching stored points

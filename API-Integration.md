@@ -116,6 +116,8 @@ internal sealed class MyModule : RanksModuleBase
     protected override void OnRankChanged(RanksRankChangedArgs e)     { }
     protected override void OnPlayersPurged(IReadOnlyList<ulong> ids) { }
     protected override void OnMaintenanceDue()      { }
+    protected override void OnPeriodChanged(RanksPeriodChangedArgs e) { }   // Ranks 1.1.0+
+    protected override void OnPlayerReset(RanksPlayerResetArgs e)     { }   // Ranks 1.1.0+
 }
 ```
 

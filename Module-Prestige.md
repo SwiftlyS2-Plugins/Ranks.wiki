@@ -76,9 +76,11 @@ An empty `RankMode` keeps core's configured mode. `Custom` reads core's `Scorebo
 
 ## Behaviour
 
-On player load and after every points change, the module resolves the highest level the player's stored total reaches, subtracts that threshold, and hands core a display overlay. Core resolves the tier, icon and tag from the displayed total and skips the write when nothing changed.
+On player load, after every points change, when core starts a new season and when a player is reset, the module resolves the highest level the player's stored total reaches, subtracts that threshold, and hands core a display overlay. Core resolves the tier, icon and tag from the displayed total and skips the write when nothing changed.
 
 Below the first threshold the overlay is cleared. Overlays are session-scoped and vanish on disconnect and unload. Config reloads re-resolve everyone present.
+
+With core's [`Database.VirtualPurgeDays`](Configuration#database) set, each season resets everyone's points, so prestige restarts with it. Requires Ranks 1.1.0 or newer.
 
 ---
 
