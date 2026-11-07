@@ -129,7 +129,7 @@ Do not enable `SuppressCoreAwards` alongside an absolute rating module.
 
 ## Seasons
 
-The module has no season setting of its own: it follows core's [`Database.VirtualPurgeDays`](Database#seasons). With seasons on, every combo is added to its lifetime total in `ranks_combos`, as always, and to its season's total in `ranks_combos_period`. Counts still waiting to be written when a season ends are filed under the season they were landed in.
+The module has no season setting of its own: it follows core's [seasons](Database#seasons) (`Database.VirtualPurgeMode` / `VirtualPurgeDays`). With seasons on, every combo is added to its lifetime total in `ranks_combos`, as always, and to its season's total in `ranks_combos_period`. Counts still waiting to be written when a season ends are filed under the season they were landed in.
 
 | Screen | Seasons off | Seasons on |
 |--------|-------------|------------|

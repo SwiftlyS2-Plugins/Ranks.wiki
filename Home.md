@@ -28,6 +28,7 @@ All of them included in the Ranks plugin. There are also [Modules](#-modules) wh
 
 - 🏆 **Points and ranks** — a configurable ladder, priced per event, with VIP and dynamic multipliers
 - 📊 **Gameplay stats** — kills, deaths, assists, round and match results, bomb plants and defuses
+- 🗓️ **Seasons** — optional: every calendar month or every N days everyone's rank starts over, while past seasons and all-time standings stay browsable
 - 🎖️ **Native scoreboard ranks** — Premier, Competitive, Wingman, or your own icon set, plus rank clan tags
 - 👀 **Everyone's rank, not just yours** — the reveal CS2 sends once per map, re-sent on round start, on join and on rank change
 - 🗄️ **MySQL, MariaDB, PostgreSQL or SQLite** — one connection, shared with every module
@@ -39,31 +40,31 @@ All of them included in the Ranks plugin. There are also [Modules](#-modules) wh
 
 | Guide | Description |
 |-------|-------------|
-| **[Features](../../wiki/Features)** | The full list, and what core deliberately does not do |
-| **[Installation](../../wiki/Installation)** | Install, pick a database, verify |
-| **[Commands](../../wiki/Commands)** | Player and admin commands |
-| **[Menus](../../wiki/Menus)** | The one menu tree, and what each category holds |
-| **[Configuration](../../wiki/Configuration)** | Every setting, with defaults |
+| **[Features](Features)** | The full list, and what core deliberately does not do |
+| **[Installation](Installation)** | Install, pick a database, verify |
+| **[Commands](Commands)** | Player and admin commands |
+| **[Menus](Menus)** | The one menu tree, and what each category holds |
+| **[Configuration](Configuration)** | Every setting, with defaults |
 
 ## ⚙️ Tuning Rank Progression
 
 | Topic | Description |
 |-------|-------------|
-| **[Points and Events](../../wiki/Points-And-Events)** | Price every action, and the gates that suppress them |
-| **[Rank Ladder](../../wiki/Rank-Ladder)** | Turn points into named tiers |
-| **[Scoreboard and Rank Icons](../../wiki/Scoreboard-And-Rank-Icons)** | Five modes, plus your own icon set |
-| **[Database](../../wiki/Database)** | Shared ladders, seasons, purging, persistence |
+| **[Points and Events](Points-And-Events)** | Price every action, and the gates that suppress them |
+| **[Rank Ladder](Rank-Ladder)** | Turn points into named tiers |
+| **[Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons)** | Five modes, plus your own icon set |
+| **[Database](Database)** | Shared ladders, seasons, purging, persistence |
 
 ## 🧩 Modules
 
-Official modules 
+Official modules. **[Modules Overview](Modules)** explains what a module is, the four kinds, and which can conflict.
 
 | Module | Kind | What it adds |
 |--------|------|--------------|
-| **[Ranks_WeaponStats](../../wiki/Module-WeaponStats)** | data | Per-weapon and per-hitbox statistics, with `!weaponstats` |
-| **[Ranks_EloPoints](../../wiki/Module-EloPoints)** | absolute | Faceit-style Elo rating in place of per-kill scoring |
-| **[Ranks_CustomCombos](../../wiki/Module-CustomCombos)** | additive | Operator-defined kill combinations, with `!combos` |
-| **[Ranks_Prestige](../../wiki/Module-Prestige)** | display | Prestige levels as a virtual point deduction, with `!prestige` |
+| **[Ranks_WeaponStats](Module-WeaponStats)** | data | Per-weapon and per-hitbox statistics, with `!weaponstats` |
+| **[Ranks_EloPoints](Module-EloPoints)** | absolute | Faceit-style Elo rating in place of per-kill scoring |
+| **[Ranks_CustomCombos](Module-CustomCombos)** | additive | Operator-defined kill combinations, with `!combos` |
+| **[Ranks_Prestige](Module-Prestige)** | display | Prestige levels as a virtual point deduction, with `!prestige` |
 
 ---
 
@@ -71,10 +72,10 @@ Official modules
 
 | Topic | Description |
 |-------|-------------|
-| **[API Reference](../../wiki/API-Reference)** | Every member of `IRanksApi` |
-| **[API Integration](../../wiki/API-Integration)** | Build your own module |
-| **[Building](../../wiki/Building)** | Build from source and release |
-| **[Troubleshooting](../../wiki/Troubleshooting)** | Symptoms, causes and fixes |
+| **[API Reference](API-Reference)** | Every member of `IRanksApi` |
+| **[API Integration](API-Integration)** | Build your own module |
+| **[Building](Building)** | Build from source and release |
+| **[Troubleshooting](Troubleshooting)** | Symptoms, causes and fixes |
 
 ---
 

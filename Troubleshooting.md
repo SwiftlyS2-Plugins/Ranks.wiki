@@ -71,6 +71,10 @@ Module-specific problems are on each module's page. `General.DetailedLogging` na
 | All servers share one rank ladder | Same prefix and suffix | Give each server its own |
 | Players disappeared | `Database.PurgeDays` is set | Purging is permanent |
 | A module wrote an unprefixed table | It built the name itself | It must use `Table(...)` |
+| Players whose names hold emoji or letters like 𝓩 lose their progress on every restart or reload, and the log shows `skipped <SteamID> in this save pass` for them (MySQL/MariaDB) | Ranks before 1.2.0 created the `name` columns as `utf8mb3` | Update; the first boot converts them. On a host without schema-change rights, run the `ALTER` under [Without schema-change rights](Database#without-schema-change-rights) |
+| Log: migration ledgers `awp_awp_ranks_migrations` and `awp_ranks_migrations` both exist | A release before 1.2.0 ran against the database after 1.2.0 renamed its ledger | Ranks uses the second; drop the double-prefixed one |
+| PostgreSQL: `relation "PK_ranks_players" already exists` when another server starts | Ranks before 1.2.0 named primary keys without the prefix | Update. Tables an older release created keep their names, so a server **without** a prefix still collides with them — give it one too |
+| A season runs longer than a month after switching `VirtualPurgeMode` to `1` | The running season lasts until the first 1st on or after its scheduled end | Expected — see [Seasons](Database#seasons) |
 
 ---
 

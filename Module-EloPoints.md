@@ -55,7 +55,7 @@ Registers no commands — the rounded rating is written into core's `points`, so
 | `Abandon.Penalty` | int | `25` | Deducted when a player leaves and never returns. `0` disables |
 | `General.DetailedLogging` | bool | `false` | Narrates expected flow |
 
-Read from core instead of configured here: `Rank.StartPoints`, `Rank.MinPoints`, `Rank.MinPlayers`, `Rank.WarmupPoints`, `Rank.BotsEnabled`, and `Database.VirtualPurgeDays` for the season length.
+Read from core instead of configured here: `Rank.StartPoints`, `Rank.MinPoints`, `Rank.MinPlayers`, `Rank.WarmupPoints`, `Rank.BotsEnabled`, and `Database.VirtualPurgeMode` / `VirtualPurgeDays` for the season length.
 
 ---
 
@@ -89,14 +89,14 @@ Consequences worth knowing:
 
 ## Seasons and resets
 
-Seasons are core's — set `Database.VirtualPurgeDays` in core's `config.jsonc`. The module has no season setting of its own.
+Seasons are core's — set `Database.VirtualPurgeMode` to `1` (monthly) or `Database.VirtualPurgeDays` in core's `config.jsonc`. The module has no season setting of its own.
 
 - **When a season ends, every rating restarts.** Core puts everyone back on `Rank.StartPoints`, and each player's next match is rated from there.
 - **Past seasons are kept.** A player's final rating moves to `ranks_elopoints_history` at the boundary if they are online, or the next time they join; until then it stays in `ranks_elopoints` with that season's `period`. Filter on `period` when reading the table directly.
 - **A match in progress when a season ends goes unrated.** The next one is rated normally.
 - **`!resetrank` and `!resetmyrank` clear the rating** for the current season; past seasons stay. A player reset mid-match is rated only on the rounds after the reset.
 
-With `Database.VirtualPurgeDays` at `0` ratings never restart — but a reset still sticks.
+With seasons off (`Database.VirtualPurgeMode` `0` and `VirtualPurgeDays` `0`) ratings never restart — but a reset still sticks.
 
 On first boot the module adds a `period` column to `ranks_elopoints` and creates `ranks_elopoints_history`. Existing ratings land on period `0` ("before seasons") and carry on unchanged.
 

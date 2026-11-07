@@ -80,7 +80,7 @@ On player load, after every points change, when core starts a new season and whe
 
 Below the first threshold the overlay is cleared. Overlays are session-scoped and vanish on disconnect and unload. Config reloads re-resolve everyone present.
 
-With core's [`Database.VirtualPurgeDays`](Configuration#database) set, each season resets everyone's points, so prestige restarts with it. Requires Ranks 1.1.0 or newer.
+With core's [seasons](Database#seasons) on (`Database.VirtualPurgeMode` `1`, or `VirtualPurgeDays` set), each season resets everyone's points, so prestige restarts with it. Requires Ranks 1.1.0 or newer.
 
 ---
 

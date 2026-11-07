@@ -26,7 +26,7 @@ every gun. Selecting a weapon in the first opens that gun's own hitbox breakdown
 Hitgroup totals have no command of their own — the menu rows are the only way to
 see them in game, alongside the API. See [Menus](Menus).
 
-With core's seasons on (`Database.VirtualPurgeDays` above zero), both rows — and
+With core's seasons on (`Database.VirtualPurgeMode` `1`, or `VirtualPurgeDays` above zero), both rows — and
 `!weaponstats` — open on **This season**, **All time** and **Previous seasons**
 first. With seasons off they open their lists directly, as they always did.
 
@@ -34,7 +34,7 @@ first. With seasons off they open their lists directly, as they always did.
 
 ## Seasons
 
-The module has no season setting of its own; it follows core's `Database.VirtualPurgeDays`. While seasons are on, every write lands twice in one transaction: in the all-time tables exactly as before, and in the per-season tables under the season it was earned in. When a season ends, everything not yet written is flushed into the season that ended. While seasons are off nothing is written per season.
+The module has no season setting of its own; it follows core's `Database.VirtualPurgeMode` and `VirtualPurgeDays`. While seasons are on, every write lands twice in one transaction: in the all-time tables exactly as before, and in the per-season tables under the season it was earned in. When a season ends, everything not yet written is flushed into the season that ended. While seasons are off nothing is written per season.
 
 The all-time tables keep their meaning — lifetime totals — whether or not seasons are on.
 

@@ -24,6 +24,7 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
       "TableSuffix": "",
       "SaveIntervalSeconds": 300,
       "PurgeDays": 0,
+      "VirtualPurgeMode": 0,
       "VirtualPurgeDays": 0,
       "MaintenanceIntervalHours": 0
     },
@@ -82,7 +83,8 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
 | `TableSuffix` | string | `""` | Appended to every table name. Restart-only |
 | `SaveIntervalSeconds` | int | `300` | Flush interval. Disconnect, map change and round end always flush |
 | `PurgeDays` | int | `0` | Delete players unseen for this many days. `0` disables |
-| `VirtualPurgeDays` | int | `0` | Start a new season every this many days: ranks and statistics restart at `Rank.StartPoints`, past seasons are kept. `0` disables. Same value on every server sharing the database |
+| `VirtualPurgeMode` | int | `0` | `0` a new season every `VirtualPurgeDays` days, none while that is `0`. `1` a new season at 00:00 UTC on the 1st of every month. Same value on every server sharing the database |
+| `VirtualPurgeDays` | int | `0` | Start a new season every this many days: ranks and statistics restart at `Rank.StartPoints`, past seasons are kept. `0` disables. Under `VirtualPurgeMode` `1` it only dates the end of a season begun under `0`. Same value on every server sharing the database |
 | `MaintenanceIntervalHours` | int | `0` | Maintenance pass interval. `0` disables |
 
 See [Database](Database#seasons).

@@ -308,12 +308,12 @@ public sealed record RanksRankIcon(string Mode, int Value);
 
 ## Seasons
 
-Ranks 1.1.0+. Core's [virtual purge](Database#seasons): every `Database.VirtualPurgeDays` days a new season (a *period* in the API) starts and the old one is kept. A module never runs a clock of its own — it follows these.
+Ranks 1.1.0+. Core's [virtual purge](Database#seasons): every calendar month (`Database.VirtualPurgeMode` `1`, Ranks 1.2.0+) or every `Database.VirtualPurgeDays` days a new season (a *period* in the API) starts and the old one is kept. A module never runs a clock of its own — it follows these.
 
 | Member | Description |
 |--------|-------------|
 | `long CurrentPeriod` | The season every write lands in now: the Unix time, in seconds, of its UTC start |
-| `bool ArePeriodsEnabled` | `Database.VirtualPurgeDays` is above zero |
+| `bool ArePeriodsEnabled` | `Database.VirtualPurgeMode` is `1`, or `Database.VirtualPurgeDays` is above zero |
 | `DateTime? CurrentPeriodEndsAt` | When the current season ends, in UTC. Null while seasons are off |
 | `Task<IReadOnlyList<long>> GetPeriodsAsync()` | Every season holding data, newest first, the current one included |
 | `Task<IReadOnlyList<RanksLeaderboardEntry>> GetTopAsync(string statKey, int limit, long period)` | One season's board, or all time |
@@ -336,7 +336,7 @@ All-time `points` is what a player would hold had no season ever reset them. Whi
 
 | Event | When | What a module does |
 |-------|------|--------------------|
-| `PeriodChanged` | After core has moved every resident player into the new season; `CurrentPeriod` already answers `NewPeriod` | Stamp counts it was still holding with `OldPeriod`. Drop any value it keeps per player, such as a rating, or its next write restores last season's figure over core's reset |
+| `PeriodChanged` | After core has moved every resident player into the new season; `CurrentPeriod` already answers `NewPeriod` | Stamp counts it was still holding with `OldPeriod` — only while `ArePeriodsEnabled`, because core also follows another server sharing the database into a newer season with seasons off. Drop any value it keeps per player, such as a rating, or its next write restores last season's figure over core's reset |
 | `PlayerReset` | After `!resetrank`, `!resetmyrank` or the Settings reset cleared the player's current season | Clear its own figures for that player's current season. Past seasons stay |
 
 Both are raised on the game thread. `RanksModuleBase` exposes them as `OnPeriodChanged` and `OnPlayerReset`.

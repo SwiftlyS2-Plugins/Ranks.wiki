@@ -11,7 +11,7 @@
 | Live config reload | Changes apply on save. Table affixes and command names are restart-only |
 | Multi-server | Table prefixes and suffixes let several servers share one database, or keep separate rank ladders |
 | Player preferences | Per-player point-message toggle, persisted in `ranks_settings` |
-| Seasons | Optional: every N days everyone's rank starts over, while every past season and an all-time board stay browsable in game — [Database](Database#seasons) |
+| Seasons | Optional: every calendar month or every N days everyone's rank starts over, while every past season and an all-time board stay browsable in game — [Database](Database#seasons) |
 | Maintenance | Optional inactive-player purge and a scheduled maintenance pass modules can hook |
 
 ---

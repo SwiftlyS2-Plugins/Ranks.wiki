@@ -38,16 +38,20 @@ so.
 
 ### With seasons on
 
-When [`Database.VirtualPurgeDays`](Database#seasons) is set, **Leaderboard** opens
-a short screen instead of the list:
+When seasons are on ([`Database.VirtualPurgeMode`](Database#seasons) `1`, or
+`VirtualPurgeDays` above `0`), **Leaderboard** opens a short screen instead of the
+list:
 
 ```
 Leaderboard                                                 !top
-├─ Season ends 2026-12-02 00:00 UTC
+  Season: November 2026      a line under the title, never selected
 ├─ This season               the current season's top list
 ├─ All time                  every season added up
 └─ Previous seasons          pick a finished season, then its top list
 ```
+
+The line under the title names a monthly season; any other season shows its last
+day instead, such as *Last day: 2026-12-01*.
 
 The same screen appears, with a **Players** row in place of the three seasons,
 when a module adds its own board under Leaderboard. Weapon stats and Combos offer

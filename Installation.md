@@ -26,7 +26,7 @@ Core creates:
 | | |
 |---|---|
 | Config | `config.jsonc`, `points.jsonc`, `ranks.jsonc`, `commands.jsonc` in the plugin's config directory |
-| Tables | `ranks_players`, `ranks_settings`, `ranks_migrations` |
+| Tables | `ranks_players`, `ranks_players_history`, `ranks_settings`, `ranks_migrations` |
 | Translations | `resources/translations/en.jsonc` |
 
 Nothing to import and no SQL to run.
