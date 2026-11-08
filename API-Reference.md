@@ -45,6 +45,7 @@ public sealed record RanksPlayerSnapshot(
     public long Headshots { get; init; }
     public long Hits { get; init; }
     public long Misses { get; init; }
+    public long Playtime { get; init; }  // seconds connected, including a connected player's visit in progress
     public long Period { get; init; }    // the season these figures belong to, or RanksPeriods.AllTime
 }
 ```
@@ -61,7 +62,9 @@ Carries no leaderboard position — that needs a query, through `GetPositionAsyn
 |--------|-------------|
 | `long GetStat(ulong steamId, string statKey)` | One of core's fixed counters |
 
-Valid keys: `points` or `core.points`, `core.kills`, `core.deaths`, `core.assists`, `core.headshots`, `core.hits`, `core.misses`, `core.round_wins`, `core.round_losses`, `core.match_wins`, `core.match_losses`, `core.bombs_planted`, `core.bombs_defused`.
+Valid keys: `points` or `core.points`, `core.kills`, `core.deaths`, `core.assists`, `core.headshots`, `core.hits`, `core.misses`, `core.round_wins`, `core.round_losses`, `core.match_wins`, `core.match_losses`, `core.bombs_planted`, `core.bombs_defused`, `core.playtime`.
+
+`core.playtime` is seconds connected — the one counter that keeps running below `Rank.MinPlayers` and during warmup. `GetStat` and snapshots include a connected player's visit in progress; leaderboards read the stored figure, which trails it by up to one save interval.
 
 Stat keys keep the `core.` prefix that point-event keys dropped. `kill` is a point event and returns `0` here — the counter is `core.kills`.
 

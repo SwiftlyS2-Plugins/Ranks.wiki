@@ -1,15 +1,17 @@
 # Configuration
 
-Core generates four files in `addons/swiftlys2/plugins/Ranks/` on first load:
+Created on first start in `addons/swiftlys2/configs/plugins/Ranks/`:
 
 | File | Holds |
 |------|-------|
-| `config.jsonc` | Everything below |
-| `points.jsonc` | Point values per event — see [Points and Events](Points-And-Events) |
-| `ranks.jsonc` | The rank ladder — see [Rank Ladder](Rank-Ladder) |
-| `commands.jsonc` | Command names, aliases and permissions — see [Commands](Commands) |
+| `config.jsonc` | The settings on this page |
+| `points.jsonc` | Points per event — [Points and Events](Points-And-Events) |
+| `ranks.jsonc` | The rank ladder — [Rank Ladder](Rank-Ladder) |
+| `commands.jsonc` | Command names, aliases and permissions — [Commands](Commands#commandsjsonc) |
 
-Every file is watched. Save it and the change applies. `Database.TablePrefix`, `Database.TableSuffix` and command **names** are restart-only.
+Changes apply on save. **Restart needed** for `Database.Connection`, `Database.TablePrefix`, `Database.TableSuffix`, `Database.SaveIntervalSeconds` and anything in `commands.jsonc`.
+
+Out-of-range numbers are clamped, with a warning in the console.
 
 ---
 
@@ -44,7 +46,14 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
       "SkillGroupOffset": 0,
       "CustomRankBase": 0,
       "CustomRankMax": 18,
-      "CustomRankMargin": 0
+      "CustomRankMargin": 0,
+      "CustomRankStep": 1,
+      "Reveal": {
+        "OnRoundStart": true,
+        "OnPlayerJoin": true,
+        "OnRankChange": true,
+        "JoinDelaySeconds": 2.0
+      }
     },
     "Points": {
       "DynamicKillPoints": true,
@@ -76,93 +85,98 @@ Every file is watched. Save it and the change applies. `Database.TablePrefix`, `
 
 ## Database
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `Connection` | string | `"default"` | Entry in SwiftlyS2's `configs/database.jsonc`. An unknown name fails startup |
-| `TablePrefix` | string | `""` | Prepended to every table name. Restart-only |
-| `TableSuffix` | string | `""` | Appended to every table name. Restart-only |
-| `SaveIntervalSeconds` | int | `300` | Flush interval. Disconnect, map change and round end always flush |
-| `PurgeDays` | int | `0` | Delete players unseen for this many days. `0` disables |
-| `VirtualPurgeMode` | int | `0` | `0` a new season every `VirtualPurgeDays` days, none while that is `0`. `1` a new season at 00:00 UTC on the 1st of every month. Same value on every server sharing the database |
-| `VirtualPurgeDays` | int | `0` | Start a new season every this many days: ranks and statistics restart at `Rank.StartPoints`, past seasons are kept. `0` disables. Under `VirtualPurgeMode` `1` it only dates the end of a season begun under `0`. Same value on every server sharing the database |
-| `MaintenanceIntervalHours` | int | `0` | Maintenance pass interval. `0` disables |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `Connection` | `"default"` | Connection name from SwiftlyS2's `configs/database.jsonc` |
+| `TablePrefix` | `""` | Added before table names. Letters, digits and `_` only |
+| `TableSuffix` | `""` | Added after table names. Letters, digits and `_` only |
+| `SaveIntervalSeconds` | `300` | Autosave interval |
+| `PurgeDays` | `0` | Delete players inactive this many days. `0` = never |
+| `VirtualPurgeMode` | `0` | Seasons: `0` every `VirtualPurgeDays` days, `1` monthly |
+| `VirtualPurgeDays` | `0` | Season length in days, for mode `0`. `0` = no seasons |
+| `MaintenanceIntervalHours` | `0` | Repeat the purge every N hours, while the server is empty. `0` = server start only |
 
-See [Database](Database#seasons).
+Seasons, purging and multi-server setups: [Database](Database).
 
 ---
 
 ## Rank
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `UseCoreRankingLogic` | bool | `true` | `false` stops core scoring; required by an absolute module |
-| `MinPlayers` | int | `4` | Minimum humans before points are awarded. Stats still count |
-| `MinPoints` | int | `0` | Floor a player cannot fall below |
-| `StartPoints` | int | `0` | Points a new player starts with |
-| `WarmupPoints` | bool | `false` | Count warmup. `false` discards the whole death event, stats included |
-| `BotsEnabled` | bool | `false` | Count bot kills and deaths. `false` discards the whole death event |
-| `FfaMode` | bool | `false` | Suppresses team-damage penalties |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `UseCoreRankingLogic` | `true` | Core awards points. `false` when an absolute module such as EloPoints scores instead |
+| `MinPlayers` | `4` | Humans online, spectators included, before anything is recorded |
+| `MinPoints` | `0` | Points never drop below this |
+| `StartPoints` | `0` | Points for new players and each new season |
+| `WarmupPoints` | `false` | Record during warmup |
+| `BotsEnabled` | `false` | Record kills and deaths involving bots. `false` also pauses recording while a team is all bots |
+| `FfaMode` | `false` | Free-for-all: teammate kills count as normal kills |
+
+Playtime is always recorded, regardless of these.
 
 ---
 
 ## Scoreboard
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `RankMode` | int | `1` | `0` Off, `1` Premier, `2` Competitive, `3` Wingman, `4` Custom |
-| `ScoreSync` | bool | `false` | Mirror points into the scoreboard score column |
-| `Clantags` | bool | `false` | Write the tier's `Tag` into the clan tag |
-| `SkillGroupOffset` | int | `0` | Shifts the icon. Competitive and Wingman only |
-| `CustomRankBase` | int | `0` | Icon number the lowest tier maps to. Custom only |
-| `CustomRankMax` | int | `18` | Rank ladder position past which tiers share one icon. Custom only |
-| `CustomRankMargin` | int | `0` | Subtracted from every mapped number. Custom only |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `RankMode` | `1` | `0` Off, `1` Premier, `2` Competitive, `3` Wingman, `4` Custom |
+| `ScoreSync` | `false` | Show points in the score column |
+| `Clantags` | `false` | Show the rank's `Tag` as clan tag |
+| `SkillGroupOffset` | `0` | Shift icons by this many. Competitive and Wingman |
+| `CustomRankBase` | `0` | Icon number of the lowest rank. Custom |
+| `CustomRankMax` | `18` | Rank position after which the icon stops changing. Custom |
+| `CustomRankMargin` | `0` | Rank positions skipped before the first icon. Custom |
+| `CustomRankStep` | `1` | Icon numbers between ranks. Custom |
 
-Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
+Icons need `FollowCS2ServerGuidelines` off — see [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
 
 ### Scoreboard.Reveal
 
-Makes every player's rank icon visible to everyone, not just their own and their friends'. See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons#revealing-everyones-rank).
+Shows every player's rank icon to everyone.
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `OnRoundStart` | bool | `true` | Re-broadcast at the start of every round |
-| `OnPlayerJoin` | bool | `true` | Send to a player as they join |
-| `OnRankChange` | bool | `true` | Re-broadcast when a player's rank changes |
-| `JoinDelaySeconds` | float | `2.0` | Seconds to wait before sending to a joining player. Clamped `0`–`30` |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `OnRoundStart` | `true` | Send at every round start |
+| `OnPlayerJoin` | `true` | Send to joining players |
+| `OnRankChange` | `true` | Send when someone's rank changes |
+| `JoinDelaySeconds` | `2.0` | Delay before sending to a joining player. `0`–`30` |
 
 ---
 
 ## Points
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `DynamicKillPoints` | bool | `true` | Scale kills by the rank gap |
-| `DynamicKillMin` | double | `0.5` | Multiplier against the weakest victim |
-| `DynamicKillMax` | double | `3.0` | Multiplier against the strongest victim |
-| `DynamicDeathPoints` | bool | `true` | Scale deaths by the rank gap |
-| `DynamicDeathMin` | double | `0.5` | Multiplier against the strongest attacker |
-| `DynamicDeathMax` | double | `3.0` | Multiplier against the weakest attacker |
-| `LongDistanceUnits` | int | `2000` | Distance that counts as `long_distance`. ~50 m |
-| `SecondsBetweenKills` | int | `0` | Killstreak window. `0` = no time limit |
-| `KillstreakResetOnRoundEnd` | bool | `true` | Clear streaks at round end |
-| `KillStreaksEnabled` | bool | `true` | Award killstreak tiers |
-| `RoundEndSummary` | bool | `false` | One message per round instead of one per action |
-| `ShowPointMessages` | bool | `true` | Server default for point messages. Each player can override it under **Settings** in the `!rank` menu. |
-| `ShowRankChangeMessages` | bool | `true` | Announce promotions and demotions |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `DynamicKillPoints` | `true` | Scale `kill` points by the rank gap |
+| `DynamicKillMin` | `0.5` | Kill multiplier at the weakest victim |
+| `DynamicKillMax` | `3.0` | Kill multiplier at the strongest victim |
+| `DynamicDeathPoints` | `true` | Scale `death` points by the rank gap |
+| `DynamicDeathMin` | `0.5` | Death multiplier at the strongest killer |
+| `DynamicDeathMax` | `3.0` | Death multiplier at the weakest killer |
+| `LongDistanceUnits` | `2000` | Distance that counts as `long_distance` (~50 m) |
+| `SecondsBetweenKills` | `0` | Max seconds between killstreak kills. `0` = no limit |
+| `KillstreakResetOnRoundEnd` | `true` | Reset killstreaks at round end |
+| `KillStreaksEnabled` | `true` | Award killstreaks |
+| `RoundEndSummary` | `false` | One points message per round instead of one per event |
+| `ShowPointMessages` | `true` | Points messages in chat. `false` = off for everyone |
+| `ShowRankChangeMessages` | `true` | Announce rank ups and downs |
+
+Players can turn their own point messages off under `!rank` → Settings.
 
 ---
 
 ## Vip
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `Multiplier` | double | `1.25` | Applied to core's awards for flag holders |
-| `Flags` | string[] | `["@ranks/vip"]` | Holding any one grants VIP. The list in the file replaces the default; `[]` grants VIP to nobody |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `Multiplier` | `1.25` | VIP multiplier on event points |
+| `Flags` | `["@ranks/vip"]` | Permissions that make a player VIP. `[]` = nobody |
 
 ---
 
 ## General
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `DetailedLogging` | bool | `false` | Narrates expected flow. Warnings and errors print regardless |
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `DetailedLogging` | `false` | Extra console logging |

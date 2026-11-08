@@ -1,8 +1,10 @@
 # Rank Ladder
 
-`ranks.jsonc` holds the named tiers. A player's rank is the highest entry whose `Points` threshold they meet.
+`ranks.jsonc` (in `addons/swiftlys2/configs/plugins/Ranks/`) lists the ranks. A player holds the highest rank whose `Points` they have reached.
 
-The first tier must start at `0`. Changes apply on save and re-resolve every connected player.
+- The lowest rank must have `Points: 0`.
+- Ranks are sorted by `Points`; file order doesn't matter.
+- Changes apply on save.
 
 ---
 
@@ -24,7 +26,7 @@ The first tier must start at `0`. Changes apply on save and re-resolve every con
 }
 ```
 
-These are CS2's Premier bands.
+CS2's Premier colour bands. At default point values a regular earns about 190 points an hour, so Gold takes about 158 hours.
 
 ---
 
@@ -32,31 +34,28 @@ These are CS2's Premier bands.
 
 | Field | Description |
 |-------|-------------|
-| `Name` | Display name, shown in `!rank` and chat |
-| `Tag` | Clan tag, when `Scoreboard.Clantags` is on |
-| `Color` | Named chat colour for the rank name |
-| `Hex` | Menu colour, exposed to other plugins through the API's `GetLadder`. Core's own menus do not use it |
-| `Points` | Threshold. A player at or above it holds this tier |
-| `SkillGroup` | Engine icon index. Read by `Competitive` and `Wingman` only |
-
-`Custom` mode uses rank ladder **position** instead of `SkillGroup`; `Premier` and `Off` ignore it. See [Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons).
+| `Name` | Rank name. Required |
+| `Tag` | Clan tag, with `Scoreboard.Clantags` on |
+| `Color` | Chat colour of the name |
+| `Hex` | Colour for other plugins, through the API |
+| `Points` | Points needed |
+| `SkillGroup` | Icon number in Competitive and Wingman modes |
 
 ---
 
-## Tier count
+## How many ranks
 
-| Mode | Tiers |
-|------|-------|
-| `Premier` | 5–8 |
-| `Competitive`, `Wingman` | 18 |
-| `Custom` | however many icons your addon has |
+| `Scoreboard.RankMode` | Ranks |
+|-----------------------|-------|
+| Premier | Any; 5–8 suit it |
+| Competitive, Wingman | 18, one per icon |
+| Custom | One per icon in your set |
 
-An 18-entry Competitive rank ladder ships at `resources/examples/ranks-competitive.jsonc`. `Ranks_EloPoints` ships a 10-band one at `resources/examples/ranks-elo.jsonc`.
+Ready-made ladders, in each plugin's `resources/examples/` folder:
 
----
+| File | Plugin | For |
+|------|--------|-----|
+| `ranks-competitive.jsonc` | Ranks | 18 ranks for Competitive or Wingman |
+| `ranks-elo.jsonc` | [Ranks_EloPoints](Module-EloPoints) | Elo ratings |
 
-## Pacing
-
-At the shipped point values an average regular earns roughly 190 points/hour, so the default Gold tier at 30 000 is about 158 hours of play. Measure your own server rather than assuming: let it run a week, then look at the spread of `ranks_players.points`.
-
-Points never decay, so a fixed rank ladder saturates as a server ages. Options: re-tune the thresholds, add tiers at the top, or add [Ranks_Prestige](Module-Prestige).
+Copy one over `ranks.jsonc` to use it.

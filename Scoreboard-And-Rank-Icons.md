@@ -1,77 +1,51 @@
 # Scoreboard and Rank Icons
 
-Core writes the player's rank into CS2's own scoreboard fields rather than drawing a HUD. Set `Scoreboard.RankMode` in [`config.jsonc`](Configuration#scoreboard).
+Ranks shows each player's rank on CS2's scoreboard. Choose how with `Scoreboard.RankMode` in [`config.jsonc`](Configuration#scoreboard).
 
-Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). The fields are protected schema fields; with the flag on every write throws, so icons never appear and the console fills with exceptions while clan tags and score sync keep working.
-
-Core also writes the scoreboard's wins column from the player's `match_wins`. CS2 derives the icon partly from that value, so leaving it alone makes every player show the same rank.
-
----
-
-## Revealing everyone's rank
-
-A CS2 client renders only its own rank icon and its friends'. Core broadcasts `ServerRankRevealAll` so every player sees everyone's — CS2 sends that message once per map, which leaves anyone who connects later, or whose client drops it, looking at blank icons for the rest of the map.
-
-There is no matching "hide" message, so re-sending is always safe and the only question is *when*. `Scoreboard.Reveal` holds the triggers, all on by default:
-
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `OnRoundStart` | bool | `true` | Re-broadcast at the start of every round |
-| `OnPlayerJoin` | bool | `true` | Send to a player as they join |
-| `OnRankChange` | bool | `true` | Re-broadcast when a player's rank changes |
-| `JoinDelaySeconds` | float | `2.0` | Seconds to wait before sending to a joining player (clamped `0`–`30`) |
-
-Round start rather than freeze end: the scoreboard is already open during the freeze, so revealing afterwards makes the icons visibly pop in for anyone looking at it.
-
-This replaces the standalone `Ranks_RevealAllRanks` plugin. Remove it — two plugins sending the same message gains nothing.
+Rank icons need `FollowCS2ServerGuidelines` set to `false` in SwiftlyS2's [core config](https://swiftlys2.net/docs/resources/core-config#global-settings). With it on, no icons show and the console fills with errors.
 
 ---
 
 ## Modes
 
-| Mode | Value | Shows | Icon source | Ceiling |
-|------|-------|-------|-------------|---------|
-| `Off` | `0` | Nothing | — | — |
-| `Premier` *(default)* | `1` | The point total as a CS Rating | — | — |
-| `Competitive` | `2` | The 18 skill-group icons | Tier's `SkillGroup` + offset | 18 |
-| `Wingman` | `3` | The Wingman icons | Tier's `SkillGroup` + offset | 18 |
-| `Custom` | `4` | A replacement icon set | Rank ladder position via `CustomRank*` | `CustomRankMax` |
+| `RankMode` | Mode | Shows | Ranks needed |
+|------------|------|-------|--------------|
+| `0` | Off | Nothing | — |
+| `1` | Premier *(default)* | Points as a CS Rating | Any |
+| `2` | Competitive | Each rank's `SkillGroup` icon | 18 |
+| `3` | Wingman | Each rank's `SkillGroup` icon, Wingman set | 18 |
+| `4` | Custom | Your own icon set | One per icon |
 
-`RankMode` is a number. Any value outside the table logs a warning and falls back to Premier —
-including `5`, which is what `Custom` was before the Danger Zone slot at `4` was removed.
+Any other value falls back to Premier with a warning — including `5`, the old Custom.
 
-`Premier` renders the point total itself, so it suits a coarse rank ladder. The icon modes replace the number with one of a fixed set, so they want a rank ladder with one tier per icon — 18 for Competitive and Wingman.
+---
 
-An unrecognised rank type renders nothing at all, with no error.
+## Revealing everyone's rank
+
+Every player sees everyone's rank icon, not only their own and their friends'. Triggers: [`Scoreboard.Reveal`](Configuration#scoreboardreveal).
+
+Remove the old `Ranks_RevealAllRanks` plugin if you have it.
 
 ---
 
 ## Custom mode
 
-Maps your rank ladder onto icon numbers you supply. Icons come from a Workshop addon; inside its VPK each one is a `skillgroup<number>.vsvg` under `panorama/images/icons/skillgroups/`, and those numbers are what you configure.
+Uses icons from a Workshop addon. In its VPK each icon is `panorama/images/icons/skillgroups/skillgroup<number>.vsvg`; you configure those numbers. Your server must make clients download the addon.
 
 ![skillgroup icons inside a workshop addon VPK, numbered 26283401 upward](custom-rank-icons.png)
 
-Clients only render these icons if they have the addon, so your server must make them download it.
-
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `CustomRankBase` | `0` | Icon number the lowest tier maps to; every tier above counts up by one |
-| `CustomRankMax` | `18` | **Rank ladder position** past which every higher tier shares one icon |
-| `CustomRankMargin` | `0` | Subtracted from every mapped number |
+| `CustomRankBase` | `0` | Icon number of the lowest rank |
+| `CustomRankMax` | `18` | Rank position after which the icon stops changing. Keep it at or above your rank count |
+| `CustomRankMargin` | `0` | Rank positions skipped before the first icon |
+| `CustomRankStep` | `1` | Icon numbers between ranks |
 
-`CustomRankMax` is a rank ladder position, not an icon number. Keep it at or above your tier count.
-
-```
-position = the tier's 1-based position in ranks.jsonc
-icon     = max(0, position > CustomRankMax
-                    ? CustomRankBase + CustomRankMax - CustomRankMargin
-                    : CustomRankBase + (position - CustomRankMargin - 1))
-```
+`SkillGroup` and `SkillGroupOffset` are ignored in Custom mode.
 
 ### Example
 
-The addon above ships `skillgroup26283401` through `skillgroup26283500`, so the lowest tier points at `26283401` and there is room for 100 tiers.
+An addon with icons `skillgroup26283401` to `skillgroup26283500`:
 
 ```jsonc
 {
@@ -86,25 +60,52 @@ The addon above ships `skillgroup26283401` through `skillgroup26283500`, so the 
 }
 ```
 
-| Tier in `ranks.jsonc` | Icon |
+| Rank in `ranks.jsonc` | Icon |
 |-----------------------|------|
 | 1st (lowest) | `skillgroup26283401` |
 | 2nd | `skillgroup26283402` |
 | 18th | `skillgroup26283418` |
 | 100th | `skillgroup26283500` |
 
-`SkillGroup` is ignored in Custom mode. `CustomRankBase` moves where the set starts; `CustomRankMargin` skips rank ladder positions before the first icon is used, so `2` makes tiers 1 and 2 share the lowest icon.
+### Spacing tiers apart
+
+`CustomRankStep: 10` uses every tenth icon — 10 ranks on icons 1, 11, 21 … 91 of the set:
+
+```jsonc
+{
+  "Ranks": {
+    "Scoreboard": {
+      "RankMode": 4,
+      "CustomRankBase": 26283401,
+      "CustomRankMax": 100,
+      "CustomRankMargin": 0,
+      "CustomRankStep": 10
+    }
+  }
+}
+```
+
+| Rank in `ranks.jsonc` | Icon |
+|-----------------------|------|
+| 1st (lowest) | `skillgroup26283401` |
+| 2nd | `skillgroup26283411` |
+| 3rd | `skillgroup26283421` |
+| 10th | `skillgroup26283491` |
 
 ---
 
 ## Clan tags
 
-With `Scoreboard.Clantags` on, core writes the tier's `Tag` into the clan-tag field, on change only. `GetDesiredClanTag` exposes the value core intends to write, for a tag-arbiter plugin.
+`Scoreboard.Clantags: true` writes each rank's `Tag` as the player's clan tag. Another plugin writing clan tags makes them flicker.
 
-If another plugin also writes the clan tag, the last writer wins and the tag flickers.
+---
+
+## Score column
+
+`Scoreboard.ScoreSync: true` shows points in the score column.
 
 ---
 
 ## Per-player overrides
 
-A module can override the displayed points, the mode and a tag prefix for one player without touching stored points. Core resolves the tier from the displayed value, so the number, the icon and the tag move together. See [API Reference](API-Reference#display-overrides) and [Ranks_Prestige](Module-Prestige).
+Modules such as [Ranks_Prestige](Module-Prestige) can change one player's scoreboard rank without changing their points. See [API Reference](API-Reference#display-overrides).

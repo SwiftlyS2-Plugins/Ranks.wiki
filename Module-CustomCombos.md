@@ -1,8 +1,6 @@
 # Ranks_CustomCombos
 
-Operator-defined kill combinations. **Kind: additive** by default; a matched combo pays on top of core's kill award. Tables: `ranks_combos` (all time), `ranks_combos_period` (per season). Requires Ranks 1.1.0 or newer.
-
-Core prices single attributes. This module prices combinations of them.
+Your own kill combinations, such as a no-scope headshot or a grenade double kill. **Kind: additive** — combo points are added to core's kill points. Requires Ranks 1.1.0+.
 
 ---
 
@@ -10,15 +8,15 @@ Core prices single attributes. This module prices combinations of them.
 
 | Command | Aliases | Permission | Description |
 |---------|---------|------------|-------------|
-| `!combos` | `!mycombos` | None | The combos you have landed, highest first |
+| `!combos` | `!mycombos` | None | Your combos, most landed first |
 
-Also listed as **Combos** under `!rank` → Statistics — the command is a shortcut to the same menu. With [seasons](Database#seasons) on, it opens this season's combos — see [Seasons](#seasons). See [Menus](Menus).
+Also under `!rank` → Statistics. With [seasons](#seasons) on, it opens this season's combos, plus All time and Previous seasons. See [Menus](Menus).
 
 ---
 
 ## Configuration
 
-`addons/swiftlys2/plugins/Ranks_CustomCombos/config.jsonc`
+`addons/swiftlys2/configs/plugins/Ranks_CustomCombos/config.jsonc`
 
 ```jsonc
 {
@@ -35,24 +33,24 @@ Also listed as **Combos** under `!rank` → Statistics — the command is a shor
 }
 ```
 
-No combos ship by default. Copy what you want from `resources/examples/combos.jsonc`.
+| Setting | Default | Description |
+|---------|---------|-------------|
+| `SuppressCoreAwards` | `false` | A combo replaces core's kill points instead of adding to them |
+| `Rules` | `{}` | The combos, by name |
+| `Database.FlushIntervalSeconds` | `120` | Save interval. Minimum `15`. Restart to apply |
+| `General.DetailedLogging` | `false` | Extra console logging |
 
-| Setting | Type | Default | Description |
-|---------|------|---------|-------------|
-| `SuppressCoreAwards` | bool | `false` | A matched combo replaces core's kill award instead of adding to it |
-| `Rules` | object | `{}` | The combos, keyed by name |
-| `Database.FlushIntervalSeconds` | int | `120` | Write interval. Minimum 15 |
-| `General.DetailedLogging` | bool | `false` | Narrates expected flow |
+No combos ship by default — copy some from the module's `resources/examples/combos.jsonc`.
 
-### Per-combo fields
+### Combo fields
 
 | Field | Default | Description |
 |-------|---------|-------------|
-| `RequiresAll` | — | Every attribute must be present. Required |
-| `RequiresNone` | `[]` | None of these may be present |
-| `Count` | `1` | Matching kills needed on the same tick |
-| `Points` | — | What it pays. Required, non-zero |
-| `Message` | `combo.<name>` | Translation key for the chat line |
+| `RequiresAll` | — | Attributes that must all be present. Required |
+| `RequiresNone` | `[]` | Attributes that must be absent |
+| `Count` | `1` | Matching kills needed on the same tick, such as one grenade |
+| `Points` | — | Points paid. Required, not `0` |
+| `Message` | `combo.<name>` | Translation key for the chat message |
 
 ```jsonc
 {
@@ -65,7 +63,7 @@ No combos ship by default. Copy what you want from `resources/examples/combos.js
 }
 ```
 
-Add a `combo.<name>` entry to `resources/translations/en.jsonc` for each combo. A missing key falls back to the bare combo name.
+Add a `combo.<name>` line to the module's `resources/translations/en.jsonc` for each combo, or chat shows the bare name.
 
 ---
 
@@ -73,90 +71,59 @@ Add a `combo.<name>` entry to `resources/translations/en.jsonc` for each combo. 
 
 ### Flags
 
-| Attribute | True when |
-|-----------|-----------|
-| `assistedflash` | Someone else's flash set the kill up |
-| `attackerblind` | The attacker was flashed |
-| `attackerinair` | The attacker's feet were off the ground |
-| `dominated` | The kill started a domination |
-| `headshot` | The kill was a headshot |
-| `noscope` | Fired without scoping |
-| `penetrated` | The bullet went through a surface |
-| `revenge` | The kill was revenge on a dominator |
-| `team_kill` | Attacker and victim on the same team |
-| `thrusmoke` | The bullet passed through smoke |
-
-Core does not price `attackerinair`, `assistedflash`, `dominated` or `revenge` at all.
+| Attribute | The kill |
+|-----------|----------|
+| `assistedflash` | Was set up by someone else's flash |
+| `attackerblind` | Was made while flashed |
+| `attackerinair` | Was made mid-air |
+| `dominated` | Started a domination |
+| `headshot` | Was a headshot |
+| `noscope` | Was a no-scope |
+| `penetrated` | Went through a surface |
+| `revenge` | Was revenge on a dominator |
+| `team_kill` | Was on a teammate |
+| `thrusmoke` | Went through smoke |
 
 ### Valued
 
 | Attribute | Matches |
 |-----------|---------|
-| `distance:<units>` | At or past that many source units. `2000` ≈ 50 m |
-| `hitgroup:<n>` | That exact hitgroup — `1` head, `2` chest, `3` stomach, `4`/`5` arms, `6`/`7` legs |
-| `weapon:<classname>` | That exact weapon, e.g. `weapon:weapon_ak47` |
+| `distance:<units>` | At least that far. `2000` ≈ 50 m |
+| `hitgroup:<n>` | That hitgroup: `1` head, `2` chest, `3` stomach, `4`/`5` arms, `6`/`7` legs |
+| `weapon:<classname>` | That weapon, such as `weapon:weapon_ak47` |
 
 ### Derived
 
-| Attribute | True when |
-|-----------|-----------|
-| `first_blood` | The first kill of the round |
-| `weapon_class:<class>` | One of `knife` `grenade` `inferno` `taser` `pistol` `smg` `rifle` `sniper` `shotgun` `heavy` |
+| Attribute | Matches |
+|-----------|---------|
+| `first_blood` | The round's first kill |
+| `weapon_class:<class>` | `knife`, `grenade`, `inferno`, `taser`, `pistol`, `smg`, `rifle`, `sniper`, `shotgun` or `heavy` |
 
-An unknown attribute is reported at load with the combo named, and skipped.
-
----
-
-## Matching
-
-Core hands this module the kill's attributes before awarding anything, and awards the claim through its own pipeline — so combos get core's gates, the VIP multiplier, rounding, the per-player XP-messages preference and round-end batching.
-
-Rules are tried most-specific first; the first whose `Count` is satisfied wins. Only one combo pays per kill: given `[headshot, noscope] = 10` and `[headshot, noscope, penetrated] = 25`, a no-scope wallbang headshot pays 25, not 35. Ties go to config order.
-
-A combo is counted whenever it matches, including when a gate refuses the points. The exceptions are the gates that drop the death event itself — with core's `BotsEnabled` or `WarmupPoints` off, those kills never reach this module.
+An unknown attribute skips that combo, with a console message naming it.
 
 ---
 
-## `Count` and suppression
+## Matching rules
 
-`Count` is same-tick only — for one grenade killing three players, not a streak. `Count` above 1 with `SuppressCoreAwards` is rejected at load, because core asks per kill and the earlier kills are already paid by the time the last arrives.
-
-Suppression covers `kill`, attribute awards and weapon class. It does **not** cover the killstreak, and never the `kills` / `deaths` / `assists` counters. A kill matching no combo is unaffected.
-
-Do not enable `SuppressCoreAwards` alongside an absolute rating module.
+- One combo per kill: the matching combo with the most `RequiresAll` attributes wins. Ties go to file order.
+- `Count` above `1` can't be combined with `SuppressCoreAwards`.
+- `SuppressCoreAwards` replaces `kill`, bonus and weapon awards — never killstreaks.
+- Combos follow core's gates, VIP multiplier and chat settings.
+- Don't enable `SuppressCoreAwards` alongside an absolute module such as EloPoints.
 
 ---
 
 ## Seasons
 
-The module has no season setting of its own: it follows core's [seasons](Database#seasons) (`Database.VirtualPurgeMode` / `VirtualPurgeDays`). With seasons on, every combo is added to its lifetime total in `ranks_combos`, as always, and to its season's total in `ranks_combos_period`. Counts still waiting to be written when a season ends are filed under the season they were landed in.
+Counts are kept for all time (`ranks_combos`) and per season (`ranks_combos_period`). A reset clears the player's counts — with seasons on, the current season's only. A purge clears everything.
 
-| Screen | Seasons off | Seasons on |
-|--------|-------------|------------|
-| `!combos` | Lifetime counts | This season's counts, under an **All time** row and a **Previous seasons** row |
-| **All time** | — | Lifetime counts |
-| **Previous seasons** | — | Pick a finished season to see its counts |
-
-Counts are kept per season only from the moment seasons are switched on, and from 1.1.0 on. Everything earlier is in **All time**, so **Before seasons** lists no combos.
-
-With seasons off nothing is written to `ranks_combos_period`, and `!combos` shows the lifetime list it always did.
-
-### Resets and purges
-
-| Ranks action | Combo counts |
-|--------------|--------------|
-| `!resetrank`, `!resetmyrank`, **Settings → Reset my rank**, seasons off | All of the player's counts are deleted |
-| The same, seasons on | This season's counts are deleted and taken off the lifetime total. Earlier seasons stay |
-| [`Database.PurgeDays`](Database#purging) purge | All of the player's rows, lifetime and per season, are deleted |
-| Server start | Rows of players Ranks no longer has — left by a purge while this module was not loaded — are deleted |
-
-On a host that does not allow schema changes, create `ranks_combos_period` by hand before upgrading: `ranks_combos`'s columns plus `period BIGINT NOT NULL`, primary key `(steam_id, combo_key, period)`, with your table prefix and suffix.
+Without schema-change rights, create `ranks_combos_period` by hand before upgrading: `ranks_combos`'s columns plus `period BIGINT NOT NULL`, primary key `(steam_id, combo_key, period)`, with your prefix and suffix.
 
 ---
 
 ## API
 
-Publishes `Ranks.CustomCombos.Api.v1`. `Ranks_CustomCombos.Contract.dll` ships in this module's release zip twice — under `resources/exports/`, the copy every other plugin binds to, and beside `Ranks_CustomCombos.dll`, so the module still loads when it is installed on an already-running server. Reference it with `Private="false"`.
+Publishes `Ranks.CustomCombos.Api.v1`. Reference `resources/exports/Ranks_CustomCombos.Contract.dll` from the release zip with `Private="false"`.
 
 ```csharp
 public interface ICustomCombosApi
@@ -173,7 +140,10 @@ public interface ICustomCombosApi
 }
 ```
 
-The async methods include the unflushed session counts. The overloads without a period read lifetime counts, as in 1.0, and so does `AllTime`. Any other `period` is a season id from core — `IRanksApi.CurrentPeriod` or an entry of `GetPeriodsAsync()` — and unflushed counts join only a read of the current season. `ConfiguredCombos` reads the loaded rule set, so it lists combos nobody has landed yet. `GetComboName` is the name `!combos` shows — the `combo.<key>` translation with chat colour tokens stripped, or the bare key when there is none. Combo keys are operator-defined, so the set is server-specific.
+- Without `period`, or with `AllTime`: lifetime counts. Otherwise a period id from core (`IRanksApi.CurrentPeriod`, `GetPeriodsAsync()`).
+- Unsaved counts are included in lifetime and current-season results.
+- `ConfiguredCombos` lists every loaded combo, landed or not.
+- `GetComboName` returns the name `!combos` shows.
 
 ---
 
@@ -183,9 +153,9 @@ The async methods include the unflushed session counts. The overloads without a 
 |---------|-------|----------|
 | Nothing is awarded | No combos configured | Copy from `resources/examples/combos.jsonc` |
 | "this module is idle" at startup | Ranks is not installed | Install Ranks alongside it |
-| A combo was skipped at load | Unknown attribute, empty `RequiresAll`, zero `Points`, or `Count` with suppression | The log names the combo and the reason |
+| A combo was skipped at load | Unknown attribute, empty `RequiresAll`, zero `Points`, or `Count` with suppression | The console names the combo and the reason |
 | Chat shows `noscope_hs` instead of words | No `combo.noscope_hs` translation | Add it to `resources/translations/en.jsonc` |
-| A combo never fires | A more specific combo is winning | Check for an overlapping combo with more attributes |
-| Points look doubled | Additive mode is intended | Enable `SuppressCoreAwards` to replace instead |
-| **Before seasons** lists no combos | Counts are kept per season only from when seasons were switched on | Expected — they are in **All time** |
-| No combo is recorded at all once seasons are on | `ranks_combos_period` is missing, and every write needs it with seasons on | Check the startup log for the migration error, then create the table — see [Seasons](#seasons) |
+| A combo never fires | A more specific combo wins | Check for an overlapping combo with more attributes |
+| Points look doubled | Combos add to core's points by default | Enable `SuppressCoreAwards` to replace instead |
+| **Before seasons** lists no combos | Per-season counts start when seasons are switched on | Expected — they're in **All time** |
+| Nothing recorded once seasons are on | `ranks_combos_period` is missing | Check the startup log, then create the table — see [Seasons](#seasons) |

@@ -59,7 +59,7 @@ Ranks.Contract/          The shared interface modules bind against
 Ranks/                   Core
   resources/
     examples/            Alternative rank ladders
-    translations/        en.jsonc
+    translations/        en.jsonc, fi.jsonc
     exports/             Ranks.Contract.dll, for modules to reference
   src/
 Modules/

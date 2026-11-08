@@ -18,46 +18,47 @@
 > - **[K4-LevelRanks-SwiftlyS2](https://github.com/K4ryuu/K4-LevelRanks-SwiftlyS2)** - by [K4ryuu](https://github.com/K4ryuu) — now archived
 > - **[K4-LevelRanks-Upkeep](https://github.com/shmitzas/K4-LevelRanks-Upkeep)** - by [shmitzas](https://github.com/shmitzas) — the maintained fork, with minimal changes to original fork
 > - **[K4-System](https://github.com/karola3vax/K4-System)** - by [karola3vax](https://github.com/karola3vax) — a rewrite of K4ryuu's original
-> - **[K4-Zenith](https://github.com/K4ryuu/K4-Zenith)** - by [K4ryuu](https://github.com/K4ryuu) — its Ranks and Stats modules
+> - **[K4-Zenith](https://github.com/K4ryuu/K4-Zenith)** - by [K4ryuu](https://github.com/K4ryuu) — its Ranks, Stats and TimeStats modules
 
 ---
 
 ## ✨ Features
 
-All of them included in the Ranks plugin. There are also [Modules](#-modules) which add even more features.
+All included in Ranks. [Modules](#-modules) add more.
 
-- 🏆 **Points and ranks** — a configurable ladder, priced per event, with VIP and dynamic multipliers
-- 📊 **Gameplay stats** — kills, deaths, assists, round and match results, bomb plants and defuses
-- 🗓️ **Seasons** — optional: every calendar month or every N days everyone's rank starts over, while past seasons and all-time standings stay browsable
-- 🎖️ **Native scoreboard ranks** — Premier, Competitive, Wingman, or your own icon set, plus rank clan tags
-- 👀 **Everyone's rank, not just yours** — the reveal CS2 sends once per map, re-sent on round start, on join and on rank change
+- 🏆 **Points and ranks** — points per event, a rank ladder, killstreaks, VIP and dynamic multipliers
+- 📊 **Gameplay stats** — kills, deaths, assists, headshots, accuracy, rounds, matches, bombs
+- ⏱️ **Playtime** — `!mytime` and the `!ttop` leaderboard
+- 🗓️ **Seasons** — optional monthly or every-N-days rank reset; past seasons stay browsable
+- 🎖️ **Scoreboard ranks** — Premier, Competitive, Wingman or your own icons, plus clan tags
+- 👀 **Everyone's rank visible** — all players see each other's rank icons
 - 🗄️ **MySQL, MariaDB, PostgreSQL or SQLite** — one connection, shared with every module
-- 🧩 **Module API** — other plugins read ranks, react to changes, and own tables core migrates for them
-- 🔁 **Live config reload** — points, ladder and scoreboard apply on save; only command names and table affixes need a restart
-- 🏷️ **Multi-server friendly** — table prefixes and suffixes let several servers share one database
+- 🧩 **Module API** — other plugins read ranks, award points and add menu rows
+- 🔁 **Live config reload** — most settings apply on save
+- 🏷️ **Multi-server** — share one database, or keep a ladder per server
 
 ## 🚀 Getting Started
 
 | Guide | Description |
 |-------|-------------|
-| **[Features](Features)** | The full list, and what core deliberately does not do |
-| **[Installation](Installation)** | Install, pick a database, verify |
+| **[Features](Features)** | Everything Ranks does |
+| **[Installation](Installation)** | Install and verify |
 | **[Commands](Commands)** | Player and admin commands |
-| **[Menus](Menus)** | The one menu tree, and what each category holds |
+| **[Menus](Menus)** | The `!rank` menu |
 | **[Configuration](Configuration)** | Every setting, with defaults |
 
 ## ⚙️ Tuning Rank Progression
 
 | Topic | Description |
 |-------|-------------|
-| **[Points and Events](Points-And-Events)** | Price every action, and the gates that suppress them |
-| **[Rank Ladder](Rank-Ladder)** | Turn points into named tiers |
-| **[Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons)** | Five modes, plus your own icon set |
-| **[Database](Database)** | Shared ladders, seasons, purging, persistence |
+| **[Points and Events](Points-And-Events)** | Points per event and killstreak |
+| **[Rank Ladder](Rank-Ladder)** | The ranks and their thresholds |
+| **[Scoreboard and Rank Icons](Scoreboard-And-Rank-Icons)** | Icon modes and custom icon sets |
+| **[Database](Database)** | Tables, multi-server, seasons, purging |
 
 ## 🧩 Modules
 
-Official modules. **[Modules Overview](Modules)** explains what a module is, the four kinds, and which can conflict.
+Official modules. **[Modules Overview](Modules)** covers installing them and which ones can run together.
 
 | Module | Kind | What it adds |
 |--------|------|--------------|

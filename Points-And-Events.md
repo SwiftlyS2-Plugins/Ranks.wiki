@@ -1,64 +1,19 @@
 # Points and Events
 
-`points.jsonc` prices every action core recognises. 44 entries: 33 named events and 11 killstreak tiers.
+`points.jsonc` (in `addons/swiftlys2/configs/plugins/Ranks/`) sets the points for each event.
 
-Attribute awards stack on the base kill. A knife headshot pays `kill` + `headshot` + `knife_kill` = 10 at the defaults.
-
-Setting a value to `0` disables the award and its chat message, not the stat counter. Negative values are penalties, floored by `Rank.MinPoints`.
-
----
-
-## Default file
+- `0` turns an award off. Stats still count.
+- Negative values are penalties. Points never drop below `Rank.MinPoints`.
+- Bonuses stack: a knife headshot pays `kill` + `headshot` + `knife_kill`.
+- A key left out of the file keeps its default.
+- Changes apply to new events only; existing points are not recalculated.
 
 ```jsonc
 {
   "Points": {
     "Values": {
       "kill": 2,
-      "death": -3,
-      "assist": 1,
-      "assist_flash": 1,
-      "headshot": 3,
-      "suicide": 0,
-      "team_kill": 0,
-      "team_assist": 0,
-      "noscope": 5,
-      "wallbang": 4,
-      "through_smoke": 3,
-      "blind_kill": 3,
-      "long_distance": 3,
-      "knife_kill": 5,
-      "taser_kill": 5,
-      "grenade_kill": 5,
-      "inferno_kill": 5,
-      "impact_kill": 5,
-      "bomb_plant": 10,
-      "bomb_defuse": 10,
-      "bomb_defuse_others": 10,
-      "bomb_exploded": 10,
-      "bomb_pickup": 2,
-      "bomb_drop": -2,
-      "hostage_rescue": 10,
-      "hostage_rescue_all": 10,
-      "hostage_hurt": 0,
-      "hostage_kill": -20,
-      "round_win": 2,
-      "round_lose": -2,
-      "mvp": 10,
-      "match_win": 15,
-      "match_lose": -5,
-
-      "streak.double": 5,
-      "streak.triple": 6,
-      "streak.domination": 7,
-      "streak.rampage": 8,
-      "streak.mega": 9,
-      "streak.ownage": 10,
-      "streak.ultra": 11,
-      "streak.killing_spree": 12,
-      "streak.monster": 13,
-      "streak.unstoppable": 14,
-      "streak.godlike": 15
+      "death": -3
     }
   }
 }
@@ -66,79 +21,73 @@ Setting a value to `0` disables the award and its chat message, not the stat cou
 
 ---
 
-## Event groups
+## Events
 
-| Group | Events |
-|-------|--------|
-| Base | `kill`, `death`, `assist`, `assist_flash` |
-| Placement | `headshot` |
-| Technique | `noscope`, `wallbang`, `through_smoke`, `blind_kill`, `long_distance` |
-| Weapon class | `knife_kill`, `taser_kill`, `grenade_kill`, `inferno_kill`, `impact_kill` |
-| Penalties | `suicide`, `team_kill`, `team_assist` |
-| Bomb | `bomb_plant`, `bomb_defuse`, `bomb_defuse_others`, `bomb_exploded`, `bomb_pickup`, `bomb_drop` |
-| Hostage | `hostage_rescue`, `hostage_rescue_all`, `hostage_hurt`, `hostage_kill` |
-| Objectives | `round_win`, `round_lose`, `mvp`, `match_win`, `match_lose` |
-| Killstreaks | `streak.double` … `streak.godlike` |
-
----
-
-## Killstreak tiers
-
-| Kills | Key |
-|-------|-----|
-| 2 | `streak.double` |
-| 3 | `streak.triple` |
-| 4 | `streak.domination` |
-| 5 | `streak.rampage` |
-| 6 | `streak.mega` |
-| 7 | `streak.ownage` |
-| 8 | `streak.ultra` |
-| 9 | `streak.killing_spree` |
-| 10 | `streak.monster` |
-| 11 | `streak.unstoppable` |
-| 12+ | `streak.godlike` |
-
-Controlled by `Points.KillStreaksEnabled`, `Points.SecondsBetweenKills` and `Points.KillstreakResetOnRoundEnd`.
-
----
-
-## Gates
-
-Four settings in [`config.jsonc`](Configuration#rank) decide whether an award happens.
-
-| Gate | Effect |
-|------|--------|
-| `Rank.MinPlayers` | Suppresses the award. The kill is still counted |
-| `Rank.FfaMode` | Suppresses team-damage penalties. Kills still counted |
-| `Rank.WarmupPoints` | `false` discards the whole death event — no stats, no killstreak, no module claim |
-| `Rank.BotsEnabled` | `false` discards the whole death event, same as above |
-
-Round, match and bomb counters come from other events and are unaffected.
+| Key | Default | Awarded for |
+|-----|---------|-------------|
+| `kill` | `2` | Killing an enemy |
+| `death` | `-3` | Being killed |
+| `assist` | `1` | An assist |
+| `assist_flash` | `1` | A flash assist |
+| `headshot` | `3` | Headshot kill (bonus) |
+| `suicide` | `0` | Killing yourself, or dying to the world |
+| `team_kill` | `0` | Killing a teammate |
+| `team_assist` | `0` | Assisting a teammate's death |
+| `noscope` | `5` | No-scope kill (bonus) |
+| `wallbang` | `4` | Kill through a wall (bonus) |
+| `through_smoke` | `3` | Kill through smoke (bonus) |
+| `blind_kill` | `3` | Kill while flashed (bonus) |
+| `long_distance` | `3` | Kill from `Points.LongDistanceUnits` or further (bonus) |
+| `knife_kill` | `5` | Knife kill (bonus) |
+| `taser_kill` | `5` | Zeus kill (bonus) |
+| `grenade_kill` | `5` | HE grenade kill (bonus) |
+| `inferno_kill` | `5` | Molotov or incendiary kill (bonus) |
+| `impact_kill` | `5` | World-damage kill credited to you (bonus) |
+| `bomb_plant` | `10` | Planting the bomb |
+| `bomb_defuse` | `10` | Defusing the bomb |
+| `bomb_defuse_others` | `10` | Every other CT, when the bomb is defused |
+| `bomb_exploded` | `10` | Every T, when the bomb explodes |
+| `bomb_pickup` | `2` | Picking up the bomb |
+| `bomb_drop` | `-2` | Dropping the bomb |
+| `hostage_rescue` | `10` | Rescuing a hostage |
+| `hostage_rescue_all` | `10` | Every CT, when all hostages are rescued |
+| `hostage_hurt` | `0` | Hurting a hostage |
+| `hostage_kill` | `-20` | Killing a hostage |
+| `round_win` | `2` | Every player on the winning team |
+| `round_lose` | `-2` | Every player on the losing team |
+| `mvp` | `10` | Round MVP |
+| `match_win` | `15` | Every player on the winning team, at match end |
+| `match_lose` | `-5` | Every player on the losing team, at match end |
 
 ---
 
-## Scaling
+## Killstreaks
 
-Applied in order, rounded once away from zero at the end:
-
-1. **Dynamic scaling** — `Points.DynamicKillPoints` / `DynamicDeathPoints` scale by the rank gap, bounded by the `Min` / `Max` multipliers. Evenly matched players trade the configured value.
-2. **VIP multiplier** — `Vip.Multiplier` for holders of a flag in `Vip.Flags`. Core's awards only; a module applies it itself if it wants it.
-
-A VIP landing an evenly-matched long-range knife headshot at the defaults: `2 + 3 + 5 + 3 = 13`, × 1.0 dynamic, × 1.25 VIP = **16**.
+| Key | Default | Kills without dying |
+|-----|---------|---------------------|
+| `streak.double` | `5` | 2 |
+| `streak.triple` | `6` | 3 |
+| `streak.domination` | `7` | 4 |
+| `streak.rampage` | `8` | 5 |
+| `streak.mega` | `9` | 6 |
+| `streak.ownage` | `10` | 7 |
+| `streak.ultra` | `11` | 8 |
+| `streak.killing_spree` | `12` | 9 |
+| `streak.monster` | `13` | 10 |
+| `streak.unstoppable` | `14` | 11 |
+| `streak.godlike` | `15` | 12 or more |
 
 ---
 
-## Chat output
+## Related settings
+
+In [`config.jsonc`](Configuration):
 
 | Setting | Effect |
 |---------|--------|
-| `Points.ShowPointMessages` | Server default |
-| `Points.RoundEndSummary` | One message per round instead of one per action |
-| `Points.ShowRankChangeMessages` | Announce promotions and demotions |
-| **Settings** → XP messages | Per-player override of the server default |
-
----
-
-## Re-tuning
-
-Values apply to the next event. Nothing recalculates history, so raising a value never back-pays and lowering one never claws back. Use `!resetrank` per player, or [Ranks_Prestige](Module-Prestige) for a visible restart that keeps the stored total.
+| `Rank.MinPlayers`, `Rank.WarmupPoints`, `Rank.BotsEnabled` | When nothing is recorded |
+| `Rank.FfaMode` | Teammate kills count as kills |
+| `Points.DynamicKillPoints`, `Points.DynamicDeathPoints` | Scale kill and death points by the rank gap |
+| `Vip.Multiplier` | Bonus for VIPs |
+| `Points.KillStreaksEnabled`, `Points.SecondsBetweenKills`, `Points.KillstreakResetOnRoundEnd` | Killstreaks |
+| `Points.ShowPointMessages`, `Points.RoundEndSummary` | Chat messages |
