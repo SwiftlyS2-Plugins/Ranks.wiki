@@ -64,17 +64,61 @@ Each module has its own `commands.jsonc` in its config folder. `Ranks_EloPoints`
 {
   "Commands": {
     "All": {
-      "rank":            { "Command": "rank",            "Aliases": [ "myrank" ],   "Permission": "" },
-      "ranks":           { "Command": "ranks",           "Aliases": [ "ranklist" ], "Permission": "" },
-      "top":             { "Command": "top",             "Aliases": [ "ranktop" ],  "Permission": "" },
-      "stats":           { "Command": "stats",           "Aliases": [ "mystats" ],  "Permission": "" },
-      "mytime":          { "Command": "mytime",          "Aliases": [ "playtime", "servertime" ], "Permission": "" },
-      "ttop":            { "Command": "ttop",            "Aliases": [ "timetop", "toptime" ],     "Permission": "" },
-      "resetmyrank":     { "Command": "resetmyrank",     "Aliases": [],             "Permission": "" },
-      "setpoints":       { "Command": "setpoints",       "Aliases": [],             "Permission": "ranks.admin" },
-      "givepoints":      { "Command": "givepoints",      "Aliases": [],             "Permission": "ranks.admin" },
-      "removepoints":    { "Command": "removepoints",    "Aliases": [],             "Permission": "ranks.admin" },
-      "resetrank":       { "Command": "resetrank",       "Aliases": [],             "Permission": "ranks.admin" }
+      "rank": {
+        "Command": "rank",
+        "Aliases": [ "myrank" ],
+        "Permission": ""
+      },
+      "ranks": {
+        "Command": "ranks",
+        "Aliases": [ "ranklist" ],
+        "Permission": ""
+      },
+      "top": {
+        "Command": "top",
+        "Aliases": [ "ranktop" ],
+        "Permission": ""
+      },
+      "stats": {
+        "Command": "stats",
+        "Aliases": [ "mystats" ],
+        "Permission": ""
+      },
+      "mytime": {
+        "Command": "mytime",
+        "Aliases": [ "playtime", "servertime" ],
+        "Permission": ""
+      },
+      "ttop": {
+        "Command": "ttop",
+        "Aliases": [ "timetop", "toptime" ],
+        "Permission": ""
+      },
+      "resetmyrank": {
+        "Command": "resetmyrank",
+        "Aliases": [],
+        "Permission": ""
+      },
+      "setpoints": {
+        "Command": "setpoints",
+        "Aliases": [],
+        "Permission": "ranks.admin"
+      },
+      "givepoints": {
+        "Command": "givepoints",
+        "Aliases": [],
+        "Permission": "ranks.admin"
+      },
+      "removepoints": {
+        "Command": "removepoints",
+        "Aliases": [],
+        "Permission": "ranks.admin"
+      },
+      "resetrank": {
+        "Command": "resetrank",
+        "Aliases": [],
+        "Permission": "ranks.admin"
+      }
     }
   }
 }

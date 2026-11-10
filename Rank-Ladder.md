@@ -14,13 +14,62 @@
 {
   "Ladder": {
     "Tiers": [
-      { "Name": "Grey",       "Tag": "Grey",   "Color": "grey",      "Hex": "#B0C3D9", "Points": 0,     "SkillGroup": 1 },
-      { "Name": "Light Blue", "Tag": "LtBlue", "Color": "lightblue", "Hex": "#5E98D9", "Points": 5000,  "SkillGroup": 4 },
-      { "Name": "Blue",       "Tag": "Blue",   "Color": "blue",      "Hex": "#4B69FF", "Points": 10000, "SkillGroup": 7 },
-      { "Name": "Purple",     "Tag": "Purple", "Color": "purple",    "Hex": "#8847FF", "Points": 15000, "SkillGroup": 10 },
-      { "Name": "Pink",       "Tag": "Pink",   "Color": "magenta",   "Hex": "#D32CE6", "Points": 20000, "SkillGroup": 13 },
-      { "Name": "Red",        "Tag": "Red",    "Color": "red",       "Hex": "#EB4B4B", "Points": 25000, "SkillGroup": 16 },
-      { "Name": "Gold",       "Tag": "Gold",   "Color": "gold",      "Hex": "#CAAB05", "Points": 30000, "SkillGroup": 18 }
+      {
+        "Name": "Grey",
+        "Tag": "Grey",
+        "Color": "grey",
+        "Hex": "#B0C3D9",
+        "Points": 0,
+        "SkillGroup": 1
+      },
+      {
+        "Name": "Light Blue",
+        "Tag": "LtBlue",
+        "Color": "lightblue",
+        "Hex": "#5E98D9",
+        "Points": 5000,
+        "SkillGroup": 4
+      },
+      {
+        "Name": "Blue",
+        "Tag": "Blue",
+        "Color": "blue",
+        "Hex": "#4B69FF",
+        "Points": 10000,
+        "SkillGroup": 7
+      },
+      {
+        "Name": "Purple",
+        "Tag": "Purple",
+        "Color": "purple",
+        "Hex": "#8847FF",
+        "Points": 15000,
+        "SkillGroup": 10
+      },
+      {
+        "Name": "Pink",
+        "Tag": "Pink",
+        "Color": "magenta",
+        "Hex": "#D32CE6",
+        "Points": 20000,
+        "SkillGroup": 13
+      },
+      {
+        "Name": "Red",
+        "Tag": "Red",
+        "Color": "red",
+        "Hex": "#EB4B4B",
+        "Points": 25000,
+        "SkillGroup": 16
+      },
+      {
+        "Name": "Gold",
+        "Tag": "Gold",
+        "Color": "gold",
+        "Hex": "#CAAB05",
+        "Points": 30000,
+        "SkillGroup": 18
+      }
     ]
   }
 }

@@ -26,11 +26,31 @@ Also under `!rank` → Statistics. See [Menus](Menus).
     "Enabled": true,
     "TagPrefix": "[P{0}] ",
     "Levels": [
-      { "Level": 1, "MinimumPoints": 40000,  "RankMode": "" },
-      { "Level": 2, "MinimumPoints": 80000,  "RankMode": "" },
-      { "Level": 3, "MinimumPoints": 120000, "RankMode": "" },
-      { "Level": 4, "MinimumPoints": 160000, "RankMode": "" },
-      { "Level": 5, "MinimumPoints": 200000, "RankMode": "" }
+      {
+        "Level": 1,
+        "MinimumPoints": 40000,
+        "RankMode": ""
+      },
+      {
+        "Level": 2,
+        "MinimumPoints": 80000,
+        "RankMode": ""
+      },
+      {
+        "Level": 3,
+        "MinimumPoints": 120000,
+        "RankMode": ""
+      },
+      {
+        "Level": 4,
+        "MinimumPoints": 160000,
+        "RankMode": ""
+      },
+      {
+        "Level": 5,
+        "MinimumPoints": 200000,
+        "RankMode": ""
+      }
     ],
     "DetailedLogging": false
   }
@@ -55,10 +75,26 @@ Put the first level near your ladder's top rank. Changing a threshold moves play
 {
   "Prestige": {
     "Levels": [
-      { "Level": 1, "MinimumPoints": 40000,  "RankMode": "" },
-      { "Level": 2, "MinimumPoints": 80000,  "RankMode": "Competitive" },
-      { "Level": 3, "MinimumPoints": 120000, "RankMode": "Wingman" },
-      { "Level": 4, "MinimumPoints": 160000, "RankMode": "Custom" }
+      {
+        "Level": 1,
+        "MinimumPoints": 40000,
+        "RankMode": ""
+      },
+      {
+        "Level": 2,
+        "MinimumPoints": 80000,
+        "RankMode": "Competitive"
+      },
+      {
+        "Level": 3,
+        "MinimumPoints": 120000,
+        "RankMode": "Wingman"
+      },
+      {
+        "Level": 4,
+        "MinimumPoints": 160000,
+        "RankMode": "Custom"
+      }
     ]
   }
 }

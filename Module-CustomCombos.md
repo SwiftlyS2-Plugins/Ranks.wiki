@@ -56,8 +56,15 @@ No combos ship by default — copy some from the module's `resources/examples/co
 {
   "Combos": {
     "Rules": {
-      "noscope_hs":  { "RequiresAll": [ "headshot", "noscope" ], "Points": 10 },
-      "nade_double": { "RequiresAll": [ "weapon_class:grenade" ], "Count": 2, "Points": 75 }
+      "noscope_hs": {
+        "RequiresAll": [ "headshot", "noscope" ],
+        "Points": 10
+      },
+      "nade_double": {
+        "RequiresAll": [ "weapon_class:grenade" ],
+        "Count": 2,
+        "Points": 75
+      }
     }
   }
 }

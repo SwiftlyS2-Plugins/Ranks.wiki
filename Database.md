@@ -54,7 +54,13 @@ Players are saved every `Database.SaveIntervalSeconds`, at round end, on map cha
 ## Purging
 
 ```jsonc
-{ "Ranks": { "Database": { "PurgeDays": 90 } } }
+{
+  "Ranks": {
+    "Database": {
+      "PurgeDays": 90
+    }
+  }
+}
 ```
 
 Deletes players not seen for 90 days, with their past seasons and module data. Runs at server start, and every `Database.MaintenanceIntervalHours` on an empty server when that is set. `PurgeDays: 0` = never.
@@ -64,7 +70,13 @@ Deletes players not seen for 90 days, with their past seasons and module data. R
 ## Seasons
 
 ```jsonc
-{ "Ranks": { "Database": { "VirtualPurgeMode": 1 } } }
+{
+  "Ranks": {
+    "Database": {
+      "VirtualPurgeMode": 1
+    }
+  }
+}
 ```
 
 | Setting | Seasons |
