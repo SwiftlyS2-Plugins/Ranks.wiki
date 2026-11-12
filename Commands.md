@@ -33,7 +33,7 @@ Permission: `ranks.admin`.
 
 | Target | Example |
 |--------|---------|
-| Name, or part of one | `!givepoints pauli 500` |
+| Name, or part of one | `!givepoints kestrel 500` |
 | SteamID64, `STEAM_X:Y:Z` or `[U:1:N]` | `!givepoints 76561198000000000 500` |
 | `status` id, with or without `#` | `!givepoints 3 500` |
 | `@me`, `@all`, `@t`, `@ct`, `@spec`, `@alive`, `@dead`, `@aim` | `!givepoints @ct 500` |
