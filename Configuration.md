@@ -104,7 +104,7 @@ Seasons, purging and multi-server setups: [Database](Database).
 
 | Setting | Default | Description |
 |---------|---------|-------------|
-| `UseCoreRankingLogic` | `true` | Core awards points. `false` when an absolute module such as EloPoints scores instead |
+| `UseCoreRankingLogic` | `true` | Core awards points. Ignored while an absolute module such as EloPoints runs — it scores instead |
 | `MinPlayers` | `4` | Humans online, spectators included, before anything is recorded |
 | `MinPoints` | `0` | Points never drop below this |
 | `StartPoints` | `0` | Points for new players and each new season |

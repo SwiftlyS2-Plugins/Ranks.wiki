@@ -105,7 +105,7 @@ A new season puts everyone back on `Rank.StartPoints` and every stat at zero. No
 
 ## Migrations
 
-Ranks migrates its own tables and its modules' on start.
+Ranks migrates its own tables when it starts, and each module's when that module loads — at server start, or later on a running server. On a running server a module's tables are created a moment after it loads, without pausing the game; anything it records before then is logged as an error and saved with its next write. Reloading Ranks within about a second of loading it waits, up to 8 seconds, for that setup to finish.
 
 ### Without schema-change rights
 

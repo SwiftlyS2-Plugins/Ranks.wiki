@@ -87,7 +87,7 @@ public bool TryAcquire(IInterfaceManager im)
 
 `TryGetSharedInterface` nulls its `out` parameter on a miss, so one branch fails closed. Never early-return without assigning — a stale reference points at a disposed provider after the next rebuild.
 
-Report absence from `OnAllPluginsLoaded`, which runs once per load cycle:
+Report absence from `OnAllPluginsLoaded`, which runs once, at server start — a hot load or reload never reaches it:
 
 ```csharp
 public override void OnAllPluginsLoaded()
@@ -96,6 +96,10 @@ public override void OnAllPluginsLoaded()
         _logger.LogWarning("MyModule: the Ranks plugin is not present, so this module is idle.");
 }
 ```
+
+`hotReload` is `false` when another plugin loads or reloads yours through SwiftlyS2's plugin manager, on a running server. Treat a load as one into a running server when `hotReload` is `true` or `Core.Engine.GlobalVars` can be read — inside a `try`/`catch`, since it throws at server start.
+
+Such a load can land between maps and find no `GlobalVars` either. Run anything meant only for a server start from `OnAllPluginsLoaded`, which that load never reaches, and a cleanup pass over your tables from `OnMaintenanceDue`, which follows core's own maintenance and never runs with players online.
 
 ---
 
@@ -135,6 +139,8 @@ internal sealed class MyModule : RanksModuleBase
 
 The handshake re-runs on every plugin load and unload, so an unguarded `+=` is one duplicate subscription per rebuild.
 
+A module serves the `IRanksApi` it was built with, and a reload of Ranks hands the handshake a new one. Keep your module while `Attach` receives the same instance; otherwise call the old one's `Unregister()` inside a `try`/`catch` and build a new one, whose `Register()` runs `OnCoreReady` again. A module kept across the reload hears nothing from the new core, and its menu entries are gone. The new module's `OnCoreReady` runs on the thread running the handshake — a pool thread when SwiftlyS2's file watcher reloads Ranks — so reach players from it through `Core.Scheduler.NextTick`.
+
 ---
 
 ## 5. Migrations
@@ -146,6 +152,8 @@ var table = Table("my_stats");   // -> "de_my_stats_s1" on a prefixed server
 ```
 
 Core owns the runner and dedupes on `(assembly, pluginId)`. Register from the handshake, not `Load`.
+
+On a running server core migrates your assembly in the background, so for a moment after your module loads its new tables may not exist yet. Keep a write that fails and retry it with the next one — a reset or purge too, in the order it was queued, so a retried reset never clears what was recorded after it. Drop a reset or purge only once its own statements have failed three times, as the official modules do — one the database always refuses would otherwise hold every later write back. Count only a failure the driver does not mark transient (`DbException.IsTransient`, on the exception or any it wraps), and nothing thrown outside the change's own statements.
 
 Never build a table name yourself and never run your own migration runner — your tables would miss the operator's prefix and suffix.
 
@@ -159,7 +167,9 @@ Never build a table name yourself and never run your own migration runner — yo
 Api.AddPoints(steamId, 25, "mymodule.objective");
 ```
 
-Goes through core's gates, the VIP multiplier, rounding, the per-player XP-messages preference and round-end batching. `reason` is a stable key, never prose. Pass `showMessage: false` to print your own line.
+Lands exactly as given: no gate, VIP multiplier or scaling applies, only the `Rank.MinPoints` floor. Read [`IsPlayCounted`](API-Reference#gates-and-settings) and `GetPointSettings()` and apply what you want of core's rules yourself. With `showMessage` on, the chat line follows `Points.ShowPointMessages`, the player's own XP-messages preference and `Points.RoundEndSummary`. `reason` is a stable key, never prose, and that line shows it as written — pass `showMessage: false` to print your own.
+
+Called from another thread, `AddPoints` and `SetPoints` apply on the next game tick (Ranks 1.5.0+): a read straight after still sees the old total, and `PointsChanged` follows on the game thread.
 
 Do not score from `PointsChanging` — subscriber order across modules is undefined and each sees the previous one's `Amount`. Use it to veto (`Cancel = true`) or adjust your own known case.
 
@@ -181,7 +191,22 @@ Core asks before awarding, so `SuppressCoreAwards` is expressible. Return `null`
 
 ### Absolute
 
-The operator sets `Rank.UseCoreRankingLogic: false` and core stops awarding while keeping persistence, the rank ladder, the scoreboard and the commands. Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `BotsEnabled` and honour them yourself. At most one absolute module may run; core does not police it.
+```csharp
+api.ClaimScoring("MyModule");                      // bridge's Attach(IRanksApi api), every handshake
+(_api as IRanksApi)?.ReleaseScoring("MyModule");   // bridge's Unwire, from Unload
+```
+
+While you hold the claim core awards none of its own points, whatever `Rank.UseCoreRankingLogic` says, and keeps persistence, the rank ladder, the scoreboard and the commands. `ScoringOwner` names the holder.
+
+| Rule | Why |
+|------|-----|
+| Claim from every handshake, through the `IRanksApi` that handshake bound | A core reload builds a new API that holds no claim |
+| Release in `Unload` | An unreleased claim keeps core silent until core reloads |
+| Report a `false` claim from `OnCoreReady`, not from the handshake | Another module holds it, core already logged an error naming both, and the handshake repeats on every plugin load. A blank `moduleId` gets `false` too |
+| Keep the call in its own `NoInlining` method and catch `MissingMethodException` at the call site | Ranks before 1.5.0 has no claim — tell the operator to set `Rank.UseCoreRankingLogic` to `false` instead |
+| Adopt what you mean to keep from `PointsChanged` | Your next write replaces every other change. EloPoints adopts core's admin commands, reasons `admin.set`, `admin.add` and `admin.subtract` |
+
+Read `GetPointSettings()` for `MinPlayers`, `StartPoints`, `MinPoints`, `WarmupPoints` and `BotsEnabled` and honour them yourself. Its `UseCoreRankingLogic` is what the operator configured, not whether core is scoring.
 
 ---
 
@@ -196,7 +221,7 @@ Api.SetDisplayOverride(player, new RanksDisplayOverride(
 
 Every field is optional; `null` keeps core's answer. Core resolves the tier, the icon and the tag from the overlay. Never write `Clan`, `CompetitiveRankType` or `CompetitiveRanking` yourself — core rewrites all three on every apply.
 
-Overlays are session-scoped and never persisted. Re-apply from `OnPlayerDataLoaded` to survive a reconnect, and clear them in `Unload`.
+Overlays are session-scoped and never persisted. Re-apply from `OnPlayerDataLoaded` to survive a reconnect, and clear them in `Unload`. Called from another thread, `SetDisplayOverride` and `ClearDisplayOverride` apply on the next game tick, and only while that player still holds their slot (Ranks 1.5.0+).
 
 ---
 
@@ -296,8 +321,14 @@ The API is additive-only after 1.0: a renamed or re-signed member is a `MissingM
 - [ ] Acquired with `TryGetSharedInterface`, failing closed on the miss
 - [ ] Acquired from both `UseSharedInterface` and `OnSharedInterfaceInjected`
 - [ ] Absence reported from `OnAllPluginsLoaded`
+- [ ] A load into a running server decided by `hotReload` or a readable `GlobalVars`, never the flag alone
+- [ ] Work meant only for a server start run from `OnAllPluginsLoaded`
+- [ ] A cleanup pass over your tables run from `OnMaintenanceDue`, handed to a background task
 - [ ] `Register()` from the handshake, `Unregister()` from `Unload`
+- [ ] A new module built when the handshake hands over a different `IRanksApi`
 - [ ] Migrations from `OnCoreReady`, table names through `Table(...)`
+- [ ] A failed write to your tables kept and retried with the next — a reset or purge too, in the order queued, until its own statements have failed three times for a reason the driver does not mark transient
 - [ ] Points through `AddPoints`, not `PointsChanging` or your own event hooks
+- [ ] An absolute module claims scoring on every handshake and releases it in `Unload`
 - [ ] Scoreboard through the overlay, never by writing `Clan` or the rank fields
 - [ ] Overlays cleared in `Unload`

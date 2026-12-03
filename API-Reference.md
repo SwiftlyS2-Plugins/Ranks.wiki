@@ -2,7 +2,7 @@
 
 Every member of `IRanksApi`. Key: `Ranks.Api.v1`. See [API Integration](API-Integration) for how to attach.
 
-Every event is raised on the game thread. Handlers run inside core's pipeline — do not block and do not touch the database from one.
+Every event is raised on the game thread. `SetPoints`, `AddPoints`, `SetDisplayOverride` and `ClearDisplayOverride` apply at once there; called from another thread they apply on the next tick, an `IPlayer` overload only if that player still holds their slot (Ranks 1.5.0+). Handlers run inside core's pipeline — do not block and do not touch the database from one.
 
 The API is additive-only after 1.0: a renamed or re-signed member is a `MissingMethodException` at call time, not a build error.
 
@@ -30,7 +30,7 @@ Check `IsCoreReady` before subscribing to `CoreReady` — a module loading after
 | `RanksPlayerSnapshot? GetSnapshot(ulong)` / `(IPlayer)` | Immutable view, or null if not loaded |
 | `string? GetDesiredClanTag(ulong steamId)` | The tag core would write, or null. Side-effect free |
 
-`reason` is a stable key, never prose — it reaches the detail log and `PointsChanged`.
+`reason` is a stable key, never prose — it reaches the detail log and `PointsChanged`. Core's admin commands use `admin.set`, `admin.add` and `admin.subtract`.
 
 ```csharp
 public sealed record RanksPlayerSnapshot(
@@ -102,7 +102,7 @@ These hit the database. Do not call them from an event handler. With seasons off
 | `PeriodChanged` | `Action<RanksPeriodChangedArgs>` |
 | `PlayerReset` | `Action<RanksPlayerResetArgs>` |
 
-`PlayersPurged` carries the deleted SteamIDs so a module can sweep its own tables in the same pass. `MaintenanceDue` is core's quiet window, raised after core's own maintenance completes. `PeriodChanged` and `PlayerReset` are described under [Seasons](#seasons).
+`PlayersPurged` carries the deleted SteamIDs so a module can sweep its own tables in the same pass. `MaintenanceDue` is core's quiet window, raised after core's own maintenance completes: once after the pass at server start, then only on an empty server, every `Database.MaintenanceIntervalHours` when that is above `0`. Core doesn't wait for handlers — hand heavy work to a background task. `PeriodChanged` and `PlayerReset` are described under [Seasons](#seasons).
 
 ### `PointsChanging`
 
@@ -136,7 +136,7 @@ public sealed record RanksRankChangedArgs(
     bool Promoted);
 ```
 
-`RankChanged` fires on either direction; `Promoted` tells you which.
+`RankChanged` fires on either direction; `Promoted` tells you which. `PointsChanged` also fires for `!setpoints` naming the total a player already has, with `Delta` `0` and reason `admin.set` (Ranks 1.5.0+); no other unchanged total is reported.
 
 ---
 
@@ -166,7 +166,7 @@ public sealed record RanksKillClaim(
 
 Core asks before awarding. Return `null` to leave the kill to core. `Reason` is a stable key; `DisplayText` carries the words.
 
-Runs on the game thread inside core's award path — return fast and do not touch the database. At most one arbiter is active; a second registration replaces the first.
+Runs on the game thread inside core's award path — return fast and do not touch the database. At most one arbiter is active; a second registration replaces the first. While a module holds the [scoring claim](#scoring-claim), core still asks the arbiter but pays nothing it claims.
 
 `RanksKillAttributes` holds the flag vocabulary: `headshot`, `noscope`, `thrusmoke`, `attackerblind`, `attackerinair`, `assistedflash`, `penetrated`, `dominated`, `revenge`, `team_kill`. `RanksKillAttributes.All` is the full list.
 
@@ -176,7 +176,8 @@ Runs on the game thread inside core's award path — return fast and do not touc
 
 | Member | Description |
 |--------|-------------|
-| `bool ArePointsEnabled { get; }` | Whether core is scoring |
+| `bool ArePointsEnabled { get; }` | Whether core is scoring right now: `UseCoreRankingLogic` on, no [scoring claim](#scoring-claim), every gate open |
+| `bool IsPlayCounted { get; }` | Whether core counts play at all: `MinPlayers` met, not a warmup `WarmupPoints` excludes, no bots-only team while `BotsEnabled` is off. Ranks 1.0.4+ |
 | `RanksPointSettings GetPointSettings()` | Fresh snapshot per call, so it tracks live reloads |
 
 ```csharp
@@ -190,7 +191,31 @@ public sealed record RanksPointSettings(
     IReadOnlyDictionary<string, int> EventValues);
 ```
 
-Readable in both modes. With `UseCoreRankingLogic` off core applies none of these itself, so an absolute module reads them as the operator's intent and honours them.
+Readable in both modes. With `UseCoreRankingLogic` off, or a scoring claim held, core applies none of these itself, so an absolute module reads them as the operator's intent and honours them. `UseCoreRankingLogic` is the configured value, which a claim overrides without changing.
+
+While `IsPlayCounted` is false core awards no points of its own and records no statistic except playtime; a module's `AddPoints` and `SetPoints` still land. It ignores `UseCoreRankingLogic` and the scoring claim. Ask it per event: core decides once per server tick, so you get the answer core used for the same event. Whether one interaction with a bot counts is still yours to decide, with `BotsEnabled`.
+
+---
+
+## Scoring claim
+
+Ranks 1.5.0+. How an absolute module takes scoring from core.
+
+| Member | Description |
+|--------|-------------|
+| `bool ClaimScoring(string moduleId)` | Hands scoring to the module. `true` for the holder, again on every call; `false` while another module holds it or `moduleId` is blank |
+| `void ReleaseScoring(string moduleId)` | Hands scoring back to `Rank.UseCoreRankingLogic`. No-op unless `moduleId` holds the claim |
+| `string? ScoringOwner { get; }` | The holder, or null |
+
+| Rule | Why |
+|------|-----|
+| While a module holds the claim, core awards none of its own points | Two absolute writers on one total make neither number mean anything |
+| `AddPoints` and `SetPoints` are never gated by it | Admin commands and other plugins still write |
+| Claim from every handshake, through the `IRanksApi` that handshake bound | A core reload builds a new API that holds no claim |
+| Release in `Unload` | An unreleased claim keeps core silent until core reloads |
+| A refused claim logs one error naming both modules; a claim over `UseCoreRankingLogic` `true` logs one warning | The config file is never rewritten, so the log is the only trace |
+
+Module ids compare case-insensitively.
 
 ---
 
@@ -202,7 +227,7 @@ Readable in both modes. With `UseCoreRankingLogic` off core applies none of thes
 | `string ResolveTableName(string baseName)` | Applies the operator's prefix and suffix |
 | `void RegisterMigrations(Assembly assembly, string pluginId)` | Hands migrations to core's runner |
 
-Call `RegisterMigrations` from the handshake, not `Load` — there is no API yet in `Load`. It dedupes on `(assembly, pluginId)`.
+Call `RegisterMigrations` from the handshake, not `Load` — there is no API yet in `Load`. It dedupes on `(assembly, pluginId)`. At server start the migrations run once every plugin has loaded. From Ranks 1.5.0, a module loaded or updated on a running server, or any module after Ranks reloads, is migrated in the background, starting as the call returns. Until that finishes its new tables may not exist yet: keep a write that fails and retry it with the next.
 
 ---
 

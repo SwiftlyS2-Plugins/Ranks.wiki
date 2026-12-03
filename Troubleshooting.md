@@ -11,7 +11,6 @@ Module problems are on each module's page. `General.DetailedLogging` adds more c
 | Plugin does not load | Wrong SwiftlyS2 version | Check the server log for a load error |
 | Startup aborts on the connection | `Database.Connection` names no entry in `configs/database.jsonc` | Fix the name |
 | No tables created | Ranks never reached the database | Check the connection name and credentials |
-| A self-check threw at load | A build or config fault Ranks refuses to run with | The message names the check and the cause |
 | Config edits ignored | Edited the wrong copy | Config lives in `addons/swiftlys2/configs/plugins/Ranks/` |
 | A setting change did nothing | Some settings apply only on restart | Restart — see [Configuration](Configuration) |
 
@@ -21,7 +20,12 @@ Module problems are on each module's page. `General.DetailedLogging` adds more c
 
 | Problem | Cause | Solution |
 |---------|-------|----------|
-| Nobody earns anything | `Rank.UseCoreRankingLogic` is `false` | Set it `true`, unless an absolute module is running |
+| Nobody earns anything | `Rank.UseCoreRankingLogic` is `false` and no absolute module is running | Set it `true` |
+| Kills pay nothing, but points move at match end | An absolute module such as EloPoints owns scoring | Expected |
+| Warning "Rank.UseCoreRankingLogic is false and no module has claimed scoring" | `Rank.UseCoreRankingLogic` is `false` and no absolute module is installed | Set it `true` |
+| Warning "Rank.UseCoreRankingLogic is false and no module has claimed scoring" | The absolute module is too old to claim scoring, such as Ranks_EloPoints before 1.2.0 | Update the module |
+| Warning "has claimed scoring, so core awards no points of its own" | An absolute module runs while `Rank.UseCoreRankingLogic` is `true` | Expected. Set it `false` to silence the warning |
+| Error "tried to claim scoring, but … already holds it" | Two absolute modules are installed | Remove one |
 | Nothing awarded on a quiet server | Fewer humans than `Rank.MinPlayers` (default `4`) | Lower it |
 | Nothing awarded during warmup | `Rank.WarmupPoints` is `false` | Set it `true` |
 | Bot kills pay nothing and record no stats | `Rank.BotsEnabled` is `false` | Set it `true` |
@@ -79,8 +83,9 @@ Module problems are on each module's page. `General.DetailedLogging` adds more c
 | Log: migration ledgers `awp_awp_ranks_migrations` and `awp_ranks_migrations` both exist | A release before 1.2.0 ran after 1.2.0 renamed its ledger | Ranks uses the second; drop the double-prefixed one |
 | PostgreSQL: `relation "PK_ranks_players" already exists` when another server starts | Ranks before 1.2.0 named primary keys without the prefix | Update, and give every server sharing the database a prefix |
 | A season runs longer than a month after switching `VirtualPurgeMode` to `1` | The running season ends on the first 1st after its scheduled end | Expected — see [Seasons](Database#seasons) |
-| Everyone's playtime starts at 0 after updating to 1.3.0 | Time played before 1.3.0 was never measured | Bring it over from LVL Ranks, K4-LevelRanks, K4-System or K4-Zenith with [Ranks_Importer](https://github.com/shmitzas/PluginDataImporters) 1.1.0 or later |
+| Everyone's playtime starts at 0 after updating to 1.3.0 | Time played before 1.3.0 was never measured | Bring it over from LVL Ranks, K4-LevelRanks, K4-System or K4-Zenith with [Ranks_Importer](https://github.com/SwiftlyS2-Plugins/PluginDataImporters) 1.1.0 or later |
 | Nothing is recorded after updating to 1.3.0, and the log says a table is not readable | The host does not allow schema changes, so the `playtime` column was never added | Run the `ALTER`s under [Without schema-change rights](Database#without-schema-change-rights), then restart |
+| Right after a module is installed or updated on a running server, its log shows a write that `failed; they are buffered for retry` | Its tables were still being created | Expected — the write is saved with the next one. See [Migrations](Database#migrations) |
 
 ---
 

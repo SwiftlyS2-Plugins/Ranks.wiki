@@ -61,6 +61,8 @@ Bots, `MinPlayers`, warmup and seasons follow core's settings.
 | `!resetrank`, `!resetmyrank`, Settings → Reset my rank | The player's weapon stats — with seasons on, this season's only |
 | Purge (`Database.PurgeDays`) | Everything the player has |
 
+A reset or purge that fails is retried with the next save. One the database refuses three times is dropped, with an error in the log. Connection failures, deadlocks, lock waits and timeouts the database driver reports as transient never count toward the three.
+
 Tables: `ranks_weapon_stats`, `ranks_hit_stats`, `ranks_weapon_hit_stats` (all time), each with a `_period` twin (per season).
 
 ---
@@ -106,3 +108,5 @@ public interface IWeaponStatsApi
 | No tables created | Core could not reach the database | Check core's `Database.Connection` |
 | A past season shows no weapon stats | It ended before 1.1.0, or it is **Before seasons** | Expected; see **All time** |
 | Log: "this Ranks version has no seasons" | Ranks older than 1.1.0 | Update Ranks; until then stats are all-time only |
+| Rows with `steam_id` `0` in the weapon tables | Ranks_WeaponStats before 1.1.4, with SwiftlyS2's strict Steam authorization, saved players Steam confirmed late there | Update; the next server start removes them |
+| Error "gave up resetting" or "gave up deleting" | The database refused the delete three times: no `DELETE` permission, or a `_period` table is missing, which a purge needs even with seasons off | Fix what the error names, then reset the player again; purged players' rows go at the next server start |

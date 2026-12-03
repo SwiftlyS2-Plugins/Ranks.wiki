@@ -40,7 +40,7 @@ Permission: `ranks.admin`.
 
 A name, SteamID or id must match exactly one player.
 
-With [seasons](Database#seasons) on, resets clear the current season only.
+With [seasons](Database#seasons) on, resets clear the current season only. With [Ranks_EloPoints](Module-EloPoints#admin-commands), the three point commands change the player's rating too.
 
 ---
 

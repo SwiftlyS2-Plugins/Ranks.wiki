@@ -1,6 +1,6 @@
 # Ranks_CustomCombos
 
-Your own kill combinations, such as a no-scope headshot or a grenade double kill. **Kind: additive** — combo points are added to core's kill points. Requires Ranks 1.1.0+.
+Your own kill combinations, such as a no-scope headshot or a grenade double kill. **Kind: additive** — combo points are added to core's kill points. Beside an absolute module such as EloPoints, combos are counted but pay nothing. Requires Ranks 1.1.0+.
 
 ---
 
@@ -116,13 +116,13 @@ An unknown attribute skips that combo, with a console message naming it.
 - `Count` above `1` can't be combined with `SuppressCoreAwards`.
 - `SuppressCoreAwards` replaces `kill`, bonus and weapon awards — never killstreaks.
 - Combos follow core's gates, VIP multiplier and chat settings.
-- Don't enable `SuppressCoreAwards` alongside an absolute module such as EloPoints.
+- Beside an absolute module such as EloPoints, combos are counted but pay nothing, with or without `SuppressCoreAwards`.
 
 ---
 
 ## Seasons
 
-Counts are kept for all time (`ranks_combos`) and per season (`ranks_combos_period`). A reset clears the player's counts — with seasons on, the current season's only. A purge clears everything.
+Counts are kept for all time (`ranks_combos`) and per season (`ranks_combos_period`). A reset clears the player's counts — with seasons on, the current season's only. A purge clears everything. A reset or purge that fails is retried with the next save. One the database refuses three times is dropped, with an error in the log. Connection failures, deadlocks, lock waits and timeouts the database driver reports as transient never count toward the three.
 
 Without schema-change rights, create `ranks_combos_period` by hand before upgrading: `ranks_combos`'s columns plus `period BIGINT NOT NULL`, primary key `(steam_id, combo_key, period)`, with your prefix and suffix.
 
@@ -159,6 +159,7 @@ public interface ICustomCombosApi
 | Problem | Cause | Solution |
 |---------|-------|----------|
 | Nothing is awarded | No combos configured | Copy from `resources/examples/combos.jsonc` |
+| Warning "owns scoring, so combos are still counted but pay no points" | An absolute module such as EloPoints owns every player's points | Expected |
 | "this module is idle" at startup | Ranks is not installed | Install Ranks alongside it |
 | A combo was skipped at load | Unknown attribute, empty `RequiresAll`, zero `Points`, or `Count` with suppression | The console names the combo and the reason |
 | Chat shows `noscope_hs` instead of words | No `combo.noscope_hs` translation | Add it to `resources/translations/en.jsonc` |
@@ -166,3 +167,4 @@ public interface ICustomCombosApi
 | Points look doubled | Combos add to core's points by default | Enable `SuppressCoreAwards` to replace instead |
 | **Before seasons** lists no combos | Per-season counts start when seasons are switched on | Expected — they're in **All time** |
 | Nothing recorded once seasons are on | `ranks_combos_period` is missing | Check the startup log, then create the table — see [Seasons](#seasons) |
+| Error "gave up resetting" or "gave up deleting" | The database refused the delete three times: no `DELETE` permission, or `ranks_combos_period` is missing, which a purge needs even with seasons off | Fix what the error names, then reset the player again; purged players' rows go at the next server start |

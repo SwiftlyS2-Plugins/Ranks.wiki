@@ -19,7 +19,7 @@ No database is needed to build — only to run.
 ## Clone
 
 ```bash
-git clone https://github.com/shmitzas/Ranks.git
+git clone https://github.com/SwiftlyS2-Plugins/Ranks.git
 cd Ranks
 ```
 
@@ -78,9 +78,10 @@ Each module is its own project, builds independently, and ships its own zip.
 
 ## Contributing
 
-Repository conventions — comment style, changelog format, the release workflow, the self-checks
-that run at load, and the engineering rules behind the module API — live with the code, in
-[`.github/copilot-instructions.md`](https://github.com/shmitzas/Ranks/blob/main/.github/copilot-instructions.md).
+Repository conventions — comment style, changelog format, the release workflow, the invariants
+to check by hand when changing the code, and the engineering rules behind the module API — live
+with the code, in
+[`.github/copilot-instructions.md`](https://github.com/SwiftlyS2-Plugins/Ranks/blob/main/.github/copilot-instructions.md).
 
 `docs/functional-requirements.md` is the authority on *what* the plugin does;
 `docs/implementation-guide.md` covers the architecture.
